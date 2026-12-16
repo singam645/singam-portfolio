@@ -151,3 +151,68 @@
     line-height: 2;
   }
 }
+/* ===== FULL WEBSITE CINEMATIC BACKGROUND ===== */
+
+body {
+  background: #050405;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(255, 0, 40, 0.18), transparent 220px),
+    radial-gradient(circle at 90% 35%, rgba(180, 0, 35, 0.16), transparent 260px),
+    radial-gradient(circle at 30% 75%, rgba(255, 0, 40, 0.12), transparent 240px),
+    radial-gradient(circle at 80% 90%, rgba(160, 0, 30, 0.15), transparent 260px);
+  animation: redAtmosphere 12s ease-in-out infinite alternate;
+}
+
+@keyframes redAtmosphere {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Red glowing light particles */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 35, 60, 0.9) 1px, transparent 3px),
+    radial-gradient(circle, rgba(255, 0, 35, 0.7) 2px, transparent 5px),
+    radial-gradient(circle, rgba(255, 70, 80, 0.8) 1px, transparent 4px);
+  background-size: 180px 220px, 270px 310px, 350px 260px;
+  background-position: 20px 30px, 100px 150px, 180px 80px;
+  opacity: 0.5;
+  animation: particleFloat 18s linear infinite;
+}
+
+@keyframes particleFloat {
+  from {
+    background-position: 20px 30px, 100px 150px, 180px 80px;
+  }
+  to {
+    background-position: 20px -190px, 100px -160px, 180px -180px;
+  }
+}
+
+/* Keep website content above background */
+
+header,
+main,
+footer {
+  position: relative;
+}
