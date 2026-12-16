@@ -58,3 +58,29 @@
     transform: translate3d(100px, -200px, 0);
   }
 }
+/* HERO ONLY - CINEMATIC CRACKED GLASS */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-crack-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 72% 38%,
+      transparent 0 8%,
+      rgba(255,255,255,0.75) 8.1%,
+      transparent 8.3%),
+    repeating-conic-gradient(
+      from 10deg at 72% 38%,
+      transparent 0deg 12deg,
+      rgba(255,255,255,0.25) 12.2deg 12.35deg,
+      transparent 12.5deg 30deg
+    );
+  mix-blend-mode: screen;
+}
