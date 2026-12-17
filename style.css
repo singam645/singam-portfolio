@@ -74,22 +74,14 @@
   transform-style: preserve-3d;
 
   background:
-    /* Impact point */
-    radial-gradient(
-      circle at 72% 38%,
-      transparent 0 4%,
-      rgba(255,255,255,0.9) 4.1%,
-      rgba(255,0,45,0.35) 4.3%,
-      transparent 5%
-    ),
-
+   
     /* Main glass fractures */
     repeating-conic-gradient(
-      from 12deg at 72% 38%,
-      transparent 0deg 11deg,
-      rgba(255,255,255,0.75) 11.15deg 11.3deg,
-      rgba(255,0,45,0.25) 11.4deg 11.5deg,
-      transparent 11.7deg 25deg
+      from 0deg at 72% 38%,
+      transparent 0deg 5deg,
+      rgba(255,255,255,0.85) 5.1deg 5.2deg,
+      rgba(255,0,45,0.45) 5.3deg 5.4deg,
+      transparent 5.6deg 13deg
     ),
 
     /* Glass reflections */
@@ -177,28 +169,44 @@
 }
 
 .glass-shards span {
+  
+.glass-shards span {
   position: absolute;
   display: block;
   width: 35px;
   height: 55px;
+
   background: linear-gradient(
-    135deg,
-    rgba(255,255,255,0.38),
-    rgba(255,0,45,0.12),
-    rgba(255,255,255,0.04)
+    125deg,
+    rgba(255,255,255,0.75),
+    rgba(180,210,255,0.12) 30%,
+    rgba(255,0,45,0.2) 65%,
+    rgba(255,255,255,0.45)
   );
 
-  border: 1px solid rgba(255,255,255,0.65);
-  clip-path: polygon(50% 0%, 100% 35%, 72% 100%, 0% 65%);
+  border: 1px solid rgba(255,255,255,0.8);
+
+  clip-path: polygon(
+    50% 0%,
+    100% 22%,
+    78% 100%,
+    25% 78%,
+    0% 35%
+  );
 
   box-shadow:
-    0 0 8px rgba(255,255,255,0.4),
-    0 0 18px rgba(255,0,45,0.35);
+    inset 2px 0 5px rgba(255,255,255,0.7),
+    0 0 12px rgba(255,255,255,0.5),
+    0 0 25px rgba(255,0,45,0.4);
 
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(1px);
+
   transform-style: preserve-3d;
-  animation: glassFloat 7s ease-in-out infinite alternate;
+  backface-visibility: visible;
+
+  animation: glassFloat 5s ease-in-out infinite alternate;
 }
+
 
 .glass-shards span:nth-child(1) {
   top: 24%;
@@ -262,13 +270,21 @@
   animation-delay: -3.5s;
 }
 
+
 @keyframes glassFloat {
-  from {
-    margin-top: -5px;
+  0% {
+    translate: 0 0 0;
     filter: brightness(0.8);
   }
-  to {
-    margin-top: 8px;
+
+  50% {
+    translate: 8px -12px 35px;
     filter: brightness(1.5);
   }
+
+  100% {
+    translate: 16px 8px 65px;
+    filter: brightness(1.2);
+  }
 }
+
