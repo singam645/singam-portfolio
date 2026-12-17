@@ -1,5 +1,8 @@
 
+// =====================================
 // MOBILE MENU
+// =====================================
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
 
@@ -19,47 +22,94 @@ if (toggle && nav) {
 
 // COPYRIGHT YEAR
 const year = document.getElementById('year');
-if (year) year.textContent = new Date().getFullYear();
+if (year) {
+  year.textContent = new Date().getFullYear();
+}
 
 
-// CINEMATIC SCROLL + MOUSE PARTICLES
+// =====================================
+// CINEMATIC 3D PARTICLE SYSTEM
+// =====================================
+
 const particleLayer = document.querySelector('.particles');
 
 if (particleLayer) {
 
-  let lastScrollY = window.scrollY;
-  let returnTimer;
+  const particleCount = window.innerWidth < 768 ? 45 : 90;
 
-  // Current particle values
-  let currentScale = 1;
-  let targetScale = 1;
+  const particles = [];
 
-  let currentBlur = 0;
-  let targetBlur = 0;
+  const depthMin = -1000;
+  const depthMax = 350;
+  const depthRange = depthMax - depthMin;
 
-  let currentOpacity = 0.9;
-  let targetOpacity = 0.9;
-
-  let currentScrollY = 0;
-  let targetScrollY = 0;
+  let mouseX = 0;
+  let mouseY = 0;
 
   let currentMouseX = 0;
   let currentMouseY = 0;
 
-  let targetMouseX = 0;
-  let targetMouseY = 0;
+  let lastScrollY = window.scrollY;
+  let scrollTimer;
 
-  // Pause background animation initially
-  particleLayer.style.animationPlayState = 'paused';
+  // CLEAR OLD PARTICLE BACKGROUND
+  particleLayer.innerHTML = '';
+  particleLayer.style.background = 'none';
+  particleLayer.style.animation = 'none';
+  particleLayer.style.perspective = '900px';
+  particleLayer.style.transformStyle = 'preserve-3d';
+
+  // RANDOM NUMBER GENERATOR
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  // CREATE INDIVIDUAL PARTICLES
+  for (let i = 0; i < particleCount; i++) {
+
+    const element = document.createElement('span');
+
+    element.className = 'cinematic-particle';
+
+    const size = random(2, 7);
+
+    element.style.width = `${size}px`;
+    element.style.height = `${size}px`;
+
+    particleLayer.appendChild(element);
+
+    particles.push({
+      element,
+
+      x: random(0, window.innerWidth),
+      y: random(0, window.innerHeight),
+
+      z: random(depthMin, depthMax),
+      targetZ: 0,
+
+      size: random(0.65, 1.5),
+
+      mouseStrength: random(15, 85),
+
+      speed: random(0.65, 1.4),
+
+      glow: random(0.7, 1.3),
+
+      opacity: random(0.45, 1),
+
+      blur: random(0, 1.2)
+    });
+
+    particles[i].targetZ = particles[i].z;
+  }
+
 
   // MOUSE MOVEMENT
-  window.addEventListener('pointermove', (event) => {
+  window.addEventListener('pointermove', event => {
 
-    targetMouseX =
-      ((event.clientX / window.innerWidth) - 0.5) * 100;
+    mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
 
-    targetMouseY =
-      ((event.clientY / window.innerHeight) - 0.5) * 70;
+    mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
 
   }, { passive: true });
 
@@ -67,78 +117,107 @@ if (particleLayer) {
   // SCROLL MOVEMENT
   window.addEventListener('scroll', () => {
 
-    const currentPosition = window.scrollY;
-    const difference = currentPosition - lastScrollY;
+    const currentScroll = window.scrollY;
 
-    lastScrollY = currentPosition;
+    const difference = currentScroll - lastScrollY;
+
+    lastScrollY = currentScroll;
 
     if (Math.abs(difference) < 1) return;
 
-    clearTimeout(returnTimer);
+    // Down = towards camera
+    // Up = away from camera
 
-    particleLayer.style.animationPlayState = 'running';
+    particles.forEach(particle => {
 
-    if (difference > 0) {
+      particle.targetZ += difference * particle.speed * 1.15;
 
-      // SCROLL DOWN: PARTICLES COME TOWARDS VIEWER
+      // Infinite depth loop
+      while (particle.targetZ > depthMax) {
+        particle.targetZ -= depthRange;
+        particle.x = random(0, window.innerWidth);
+        particle.y = random(0, window.innerHeight);
+      }
 
-      targetScale = 1.65;
-      targetBlur = 3.5;
-      targetOpacity = 1;
-      targetScrollY = -100;
+      while (particle.targetZ < depthMin) {
+        particle.targetZ += depthRange;
+        particle.x = random(0, window.innerWidth);
+        particle.y = random(0, window.innerHeight);
+      }
 
-    } else {
+    });
 
-      // SCROLL UP: PARTICLES MOVE AWAY
+    clearTimeout(scrollTimer);
 
-      targetScale = 0.72;
-      targetBlur = 0;
-      targetOpacity = 0.35;
-      targetScrollY = 100;
-
-    }
-
-    // Freeze background animation when scrolling stops
-    returnTimer = setTimeout(() => {
-      particleLayer.style.animationPlayState = 'paused';
+    // Let the particles finish their smooth movement,
+    // then freeze their depth until scrolling resumes.
+    scrollTimer = setTimeout(() => {
+      particles.forEach(particle => {
+        particle.targetZ = particle.z;
+      });
     }, 180);
 
   }, { passive: true });
 
 
-  // SMOOTH ANIMATION
+  // RESIZE
+  window.addEventListener('resize', () => {
+
+    particles.forEach(particle => {
+
+      particle.x = random(0, window.innerWidth);
+      particle.y = random(0, window.innerHeight);
+
+    });
+
+  });
+
+
+  // ANIMATION LOOP
   function animateParticles() {
 
-    const smoothness = 0.055;
+    currentMouseX += (mouseX - currentMouseX) * 0.075;
+    currentMouseY += (mouseY - currentMouseY) * 0.075;
 
-    currentScale += (targetScale - currentScale) * smoothness;
-    currentBlur += (targetBlur - currentBlur) * smoothness;
-    currentOpacity += (targetOpacity - currentOpacity) * smoothness;
+    particles.forEach(particle => {
 
-    currentScrollY +=
-      (targetScrollY - currentScrollY) * smoothness;
+      // Smooth depth movement
+      particle.z += (particle.targetZ - particle.z) * 0.09;
 
-    currentMouseX +=
-      (targetMouseX - currentMouseX) * 0.045;
+      // Individual mouse attraction
+      const moveX = currentMouseX * particle.mouseStrength;
+      const moveY = currentMouseY * particle.mouseStrength;
 
-    currentMouseY +=
-      (targetMouseY - currentMouseY) * 0.045;
+      // Perspective scale
+      const perspectiveScale =
+        900 / (900 - particle.z);
 
+      const finalScale =
+        perspectiveScale * particle.size;
 
-    particleLayer.style.transform =
-      `translate3d(
-        ${currentMouseX}px,
-        ${currentScrollY + currentMouseY}px,
-        0
-      ) scale(${currentScale})`;
+      // Individual glow and depth
+      const depthGlow =
+        Math.max(0.5, Math.min(1.8, perspectiveScale));
 
-    particleLayer.style.filter =
-      `blur(${currentBlur}px)
-       brightness(1.5)
-       drop-shadow(0 0 12px rgba(255, 20, 55, 1))
-       drop-shadow(0 0 25px rgba(255, 0, 45, 0.9))`;
+      const finalOpacity =
+        Math.min(1, particle.opacity * depthGlow);
 
-    particleLayer.style.opacity = currentOpacity;
+      const finalBlur =
+        particle.blur + Math.max(0, particle.z - 100) * 0.003;
+
+      particle.element.style.opacity = finalOpacity;
+
+      particle.element.style.filter =
+        `blur(${finalBlur}px) brightness(${1.5 * particle.glow})`;
+
+      particle.element.style.transform =
+        `translate3d(
+          ${moveX}px,
+          ${moveY}px,
+          ${particle.z}px
+        ) scale(${finalScale})`;
+
+    });
 
     requestAnimationFrame(animateParticles);
   }
