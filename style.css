@@ -161,3 +161,114 @@
 .particles {
   contain: layout style;
 }
+
+
+/* =================================
+   FLOATING 3D GLASS SHARDS
+================================= */
+
+.glass-shards {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.glass-shards span {
+  position: absolute;
+  display: block;
+  width: 35px;
+  height: 55px;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.38),
+    rgba(255,0,45,0.12),
+    rgba(255,255,255,0.04)
+  );
+
+  border: 1px solid rgba(255,255,255,0.65);
+  clip-path: polygon(50% 0%, 100% 35%, 72% 100%, 0% 65%);
+
+  box-shadow:
+    0 0 8px rgba(255,255,255,0.4),
+    0 0 18px rgba(255,0,45,0.35);
+
+  backdrop-filter: blur(2px);
+  transform-style: preserve-3d;
+  animation: glassFloat 7s ease-in-out infinite alternate;
+}
+
+.glass-shards span:nth-child(1) {
+  top: 24%;
+  left: 67%;
+  transform: rotateY(55deg) rotateZ(25deg) translateZ(45px);
+}
+
+.glass-shards span:nth-child(2) {
+  top: 42%;
+  left: 79%;
+  width: 22px;
+  height: 38px;
+  animation-delay: -2s;
+}
+
+.glass-shards span:nth-child(3) {
+  top: 58%;
+  left: 70%;
+  width: 28px;
+  height: 42px;
+  animation-delay: -4s;
+}
+
+.glass-shards span:nth-child(4) {
+  top: 30%;
+  left: 84%;
+  width: 18px;
+  height: 30px;
+  animation-delay: -1s;
+}
+
+.glass-shards span:nth-child(5) {
+  top: 65%;
+  left: 82%;
+  width: 25px;
+  height: 35px;
+  animation-delay: -3s;
+}
+
+.glass-shards span:nth-child(6) {
+  top: 18%;
+  left: 76%;
+  width: 20px;
+  height: 32px;
+  animation-delay: -5s;
+}
+
+.glass-shards span:nth-child(7) {
+  top: 48%;
+  left: 63%;
+  width: 16px;
+  height: 27px;
+  animation-delay: -2.5s;
+}
+
+.glass-shards span:nth-child(8) {
+  top: 72%;
+  left: 73%;
+  width: 19px;
+  height: 29px;
+  animation-delay: -3.5s;
+}
+
+@keyframes glassFloat {
+  from {
+    margin-top: -5px;
+    filter: brightness(0.8);
+  }
+  to {
+    margin-top: 8px;
+    filter: brightness(1.5);
+  }
+}
