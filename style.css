@@ -153,137 +153,87 @@
 }
 
 
-/* =================================
-   FLOATING 3D GLASS SHARDS
-================================= */
 
+/* FIVE LARGE 3D PORTAL GLASS PIECES */
 .glass-shards {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 8;
   pointer-events: none;
-  perspective: 700px;
+  perspective: 900px;
+  perspective-origin: 50% 50%;
   transform-style: preserve-3d;
 }
 
-.glass-shards span {
-  
 .glass-shards span {
   position: absolute;
+  top: 0;
+  height: 100%;
+  width: 20%;
   display: block;
-  width: 35px;
-  height: 55px;
-
   background: linear-gradient(
-    125deg,
-    rgba(255,255,255,0.75),
-    rgba(180,210,255,0.12) 30%,
-    rgba(255,0,45,0.2) 65%,
-    rgba(255,255,255,0.45)
+    135deg,
+    rgba(255,255,255,0.16),
+    rgba(100,0,20,0.08) 45%,
+    rgba(255,0,40,0.18)
   );
-
-  border: 1px solid rgba(255,255,255,0.8);
-
-  clip-path: polygon(
-    50% 0%,
-    100% 22%,
-    78% 100%,
-    25% 78%,
-    0% 35%
-  );
-
+  border: 1px solid rgba(255,255,255,0.28);
   box-shadow:
-    inset 2px 0 5px rgba(255,255,255,0.7),
-    0 0 12px rgba(255,255,255,0.5),
-    0 0 25px rgba(255,0,45,0.4);
-
-  backdrop-filter: blur(1px);
-
+    inset 0 0 25px rgba(255,255,255,0.12),
+    0 0 20px rgba(255,0,35,0.12);
+  backdrop-filter: blur(2px);
   transform-style: preserve-3d;
   backface-visibility: visible;
-
- animation: none;
- transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 0.1s linear;
 }
 
-
 .glass-shards span:nth-child(1) {
-  top: 24%;
-  left: 67%;
-  transform: rotateY(55deg) rotateZ(25deg) translateZ(45px);
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
 }
 
 .glass-shards span:nth-child(2) {
-  top: 42%;
-  left: 79%;
-  width: 22px;
-  height: 38px;
-  animation-delay: -2s;
+  left: 20%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 15% 100%);
 }
 
 .glass-shards span:nth-child(3) {
-  top: 58%;
-  left: 70%;
-  width: 28px;
-  height: 42px;
-  animation-delay: -4s;
+  left: 40%;
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
 }
 
 .glass-shards span:nth-child(4) {
-  top: 30%;
-  left: 84%;
-  width: 18px;
-  height: 30px;
-  animation-delay: -1s;
+  left: 60%;
+  clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .glass-shards span:nth-child(5) {
-  top: 65%;
-  left: 82%;
-  width: 25px;
-  height: 35px;
-  animation-delay: -3s;
-}
-
-.glass-shards span:nth-child(6) {
-  top: 18%;
-  left: 76%;
-  width: 20px;
-  height: 32px;
-  animation-delay: -5s;
-}
-
-.glass-shards span:nth-child(7) {
-  top: 48%;
-  left: 63%;
-  width: 16px;
-  height: 27px;
-  animation-delay: -2.5s;
-}
-
-.glass-shards span:nth-child(8) {
-  top: 72%;
-  left: 73%;
-  width: 19px;
-  height: 29px;
-  animation-delay: -3.5s;
+  left: 80%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 15% 100%);
 }
 
 
-@keyframes glassFloat {
-  0% {
-    translate: 0 0 0;
-    filter: brightness(0.8);
-  }
-
-  50% {
-    translate: 8px -12px 35px;
-    filter: brightness(1.5);
-  }
-
-  100% {
-    translate: 16px 8px 65px;
-    filter: brightness(1.2);
-  }
+/* DEEP RED PORTAL */
+.portal-glow {
+  position: absolute;
+  width: 70%;
+  height: 85%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.65);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 0, 35, 0.65) 0%,
+    rgba(120, 0, 20, 0.45) 35%,
+    rgba(40, 0, 10, 0.2) 60%,
+    transparent 75%
+  );
+  filter: blur(35px);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
-
