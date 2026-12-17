@@ -68,7 +68,7 @@
 .glass-crack-overlay {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 3;
   pointer-events: none;
   opacity: 0.35;
   transform-style: preserve-3d;
