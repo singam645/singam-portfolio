@@ -233,58 +233,57 @@ particles[i].element.style.top =
 
 
 
+
 /* =================================
-   SCROLL-TRIGGERED 3D GLASS SHATTER
+   5-PIECE DEEP RED PORTAL
 ================================= */
 
-const glassContainer = document.querySelector('.glass-shards');
-const glassPieces = document.querySelectorAll('.glass-shards span');
+const portalHero = document.querySelector(".hero");
+const portalGlow = document.querySelector(".portal-glow");
+const glassPieces = document.querySelectorAll(".glass-shards span");
 
-let glassProgress = 0;
-let glassTarget = 0;
-let previousScroll = window.scrollY;
-
-const glassDirections = [
-  [-1, -1], [0.5, -1], [1, -0.6], [1, 0.4],
-  [0.6, 1], [-0.5, 1], [-1, 0.5], [-1, -0.3]
+const portalDirections = [
+  [-1, 0, -35],
+  [-1, 0, -20],
+  [0, -1, 0],
+  [1, 0, 20],
+  [1, 0, 35]
 ];
 
-window.addEventListener('scroll', () => {
-  const currentScroll = window.scrollY;
-  const delta = currentScroll - previousScroll;
-  previousScroll = currentScroll;
+let portalProgress = 0;
+let portalTarget = 0;
 
-  if (delta > 0) {
-    glassTarget = Math.min(1, glassTarget + delta * 0.004);
-  } else if (delta < 0) {
-    glassTarget = Math.max(0, glassTarget + delta * 0.004);
-  }
-}, { passive: true });
+function updatePortal() {
+  if (!portalHero || glassPieces.length !== 5) return;
 
-function animateGlassBreak() {
-  glassProgress += (glassTarget - glassProgress) * 0.12;
+  const heroTop = portalHero.getBoundingClientRect().top;
+
+  portalTarget = Math.max(0, Math.min(1, -heroTop / 300));
+
+  portalProgress += (portalTarget - portalProgress) * 0.12;
 
   glassPieces.forEach((piece, index) => {
-    const [directionX, directionY] = glassDirections[index];
+    const [direction, vertical, rotation] = portalDirections[index];
 
-    const distance = glassProgress * 260;
-    const x = directionX * distance;
-    const y = directionY * distance;
+    const distance = portalProgress * 240;
+    const x = direction * distance;
+    const y = vertical * distance;
+    const rotate = rotation * portalProgress;
+    const depth = portalProgress * 180;
 
-    const rotation = glassProgress * (index % 2 ? -180 : 180);
-    const depth = glassProgress * 180;
+    piece.style.transform =
+      `translate3d(${x}px, ${y}px, ${depth}px) rotateY(${rotate}deg)`;
 
-    piece.style.transform = `
-      translate3d(${x}px, ${y}px, ${depth}px)
-      rotate(${rotation}deg)
-    `;
-
-    piece.style.opacity = 1 - glassProgress * 0.85;
+    piece.style.opacity = 1 - portalProgress * 0.25;
   });
 
-  requestAnimationFrame(animateGlassBreak);
+  if (portalGlow) {
+    portalGlow.style.opacity = portalProgress;
+    portalGlow.style.transform =
+      `translate(-50%, -50%) scale(${0.65 + portalProgress * 0.8})`;
+  }
+
+  requestAnimationFrame(updatePortal);
 }
 
-animateGlassBreak();
-
-animateGlassBreak();
+updatePortal();
