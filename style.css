@@ -162,7 +162,7 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  perspective: 1000px;
+  perspective: 700px;
   transform-style: preserve-3d;
 }
 
