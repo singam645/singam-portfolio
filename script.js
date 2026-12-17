@@ -232,57 +232,59 @@ particles[i].element.style.top =
 
 
 
+
 /* =================================
-   SCROLL-TRIGGERED GLASS SHATTER
+   SCROLL-TRIGGERED 3D GLASS SHATTER
 ================================= */
 
-const glassShards = document.querySelectorAll('.glass-shards span');
+const glassContainer = document.querySelector('.glass-shards');
+const glassPieces = document.querySelectorAll('.glass-shards span');
 
 let glassProgress = 0;
-let glassTargetProgress = 0;
-let previousGlassScroll = window.scrollY;
+let glassTarget = 0;
+let previousScroll = window.scrollY;
+
+const glassDirections = [
+  [-1, -1], [0.5, -1], [1, -0.6], [1, 0.4],
+  [0.6, 1], [-0.5, 1], [-1, 0.5], [-1, -0.3]
+];
 
 window.addEventListener('scroll', () => {
   const currentScroll = window.scrollY;
-  const scrollDifference = currentScroll - previousGlassScroll;
+  const delta = currentScroll - previousScroll;
+  previousScroll = currentScroll;
 
-  previousGlassScroll = currentScroll;
-
-  if (scrollDifference > 0) {
-    glassTargetProgress = Math.min(
-      1,
-      glassTargetProgress + scrollDifference * 0.012
-    );
-  } else if (scrollDifference < 0) {
-    glassTargetProgress = Math.max(
-      0,
-      glassTargetProgress + scrollDifference * 0.012
-    );
+  if (delta > 0) {
+    glassTarget = Math.min(1, glassTarget + delta * 0.004);
+  } else if (delta < 0) {
+    glassTarget = Math.max(0, glassTarget + delta * 0.004);
   }
 }, { passive: true });
 
 function animateGlassBreak() {
-  glassProgress += (glassTargetProgress - glassProgress) * 0.12;
+  glassProgress += (glassTarget - glassProgress) * 0.12;
 
-  glassShards.forEach((shard, index) => {
-    const angle = (index / glassShards.length) * Math.PI * 2;
-    const distance = glassProgress * 180;
+  glassPieces.forEach((piece, index) => {
+    const [directionX, directionY] = glassDirections[index];
 
-    const x = Math.cos(angle) * distance;
-    const y = Math.sin(angle) * distance;
+    const distance = glassProgress * 260;
+    const x = directionX * distance;
+    const y = directionY * distance;
 
-    const rotation = glassProgress * (index % 2 === 0 ? 120 : -120);
-    const depth = glassProgress * (60 + index * 12);
+    const rotation = glassProgress * (index % 2 ? -180 : 180);
+    const depth = glassProgress * 180;
 
-    shard.style.transform = `
+    piece.style.transform = `
       translate3d(${x}px, ${y}px, ${depth}px)
       rotate(${rotation}deg)
     `;
 
-    shard.style.opacity = 1 - glassProgress * 0.75;
+    piece.style.opacity = 1 - glassProgress * 0.85;
   });
 
   requestAnimationFrame(animateGlassBreak);
 }
+
+animateGlassBreak();
 
 animateGlassBreak();
