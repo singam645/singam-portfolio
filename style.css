@@ -202,7 +202,8 @@
   transform-style: preserve-3d;
   backface-visibility: visible;
 
-  animation: glassFloat 5s ease-in-out infinite alternate;
+ animation: none;
+ transition: transform 0.25s ease-out, opacity 0.25s ease-out;
 }
 
 
