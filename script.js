@@ -229,3 +229,65 @@ particles[i].element.style.top =
 
   animateParticles();
 }
+
+
+/* =================================
+   SCROLL-TRIGGERED 3D GLASS BREAK
+================================= */
+
+const glassShards = document.querySelectorAll('.glass-shards span');
+
+let glassScrollProgress = 0;
+let glassCurrentProgress = 0;
+let glassScrollTimer;
+
+window.addEventListener('scroll', () => {
+  const difference = window.scrollY - glassScrollProgress;
+  glassScrollProgress = window.scrollY;
+
+  if (difference > 0) {
+    glassCurrentProgress = Math.min(
+      1,
+      glassCurrentProgress + difference * 0.003
+    );
+  } else if (difference < 0) {
+    glassCurrentProgress = Math.max(
+      0,
+      glassCurrentProgress + difference * 0.003
+    );
+  }
+
+  clearTimeout(glassScrollTimer);
+
+  glassScrollTimer = setTimeout(() => {
+    glassCurrentProgress = glassCurrentProgress;
+  }, 150);
+
+}, { passive: true });
+
+function animateGlassBreak() {
+  const progress = glassCurrentProgress;
+
+  glassShards.forEach((shard, index) => {
+    const angle = (index / glassShards.length) * Math.PI * 2;
+    const distance = progress * 110;
+
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
+
+    const rotation = progress * (index % 2 === 0 ? 80 : -80);
+    const depth = progress * (40 + index * 8);
+
+    shard.style.transform = `
+      translate3d(${x}px, ${y}px, ${depth}px)
+      rotate(${rotation}deg)
+    `;
+
+    shard.style.opacity = 1 - progress * 0.45;
+  });
+
+  requestAnimationFrame(animateGlassBreak);
+}
+
+animateGlassBreak();
+
