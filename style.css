@@ -3,30 +3,6 @@
 @media(max-width:600px){.site-header{height:68px}.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:68px;left:0;right:0;padding:22px 7%;background:#10090c;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}.nav-links.open{display:flex}.hero{margin:0 3%;min-height:850px;padding:58px 7% 100px}.hero-copy h1{font-size:clamp(52px,14vw,78px);letter-spacing:-3px}.hero-copy h2{font-size:12px}.intro{font-size:13px;max-width:95%}.hero-art{width:112%;height:48%;right:-22%;bottom:48px}.hero-foot{left:7%;right:7%;bottom:17px;gap:8px}.hero-foot span{font-size:7px;letter-spacing:.6px}.section{padding:80px 7%}.project-grid{grid-template-columns:1fr}.project-visual{height:210px}.about-layout{grid-template-columns:1fr;gap:10px}.section-title{letter-spacing:-2px}.skill-list span{padding:13px 17px;font-size:13px}.contact-section{padding:95px 7%}footer{padding:24px 7%;gap:12px;flex-wrap:wrap}footer p{order:3;width:100%}}
 
 
-/* CINEMATIC PARTICLES + GLASS CRACK EFFECT */
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0.55;
-  background:
-    radial-gradient(circle at 72% 35%, transparent 0 8%, rgba(255,255,255,0.65) 8.1%, transparent 8.3%),
-    repeating-conic-gradient(from 15deg at 72% 35%,
-      transparent 0deg 9deg,
-      rgba(255,255,255,0.18) 9.2deg 9.35deg,
-      transparent 9.5deg 25deg),
-    radial-gradient(circle, #ff2949 1px, transparent 2px);
-  background-size: 100% 100%, 100% 100%, 95px 95px;
-  animation: cinematicParticles 8s ease-in-out infinite alternate;
-}
-
-@keyframes cinematicParticles {
-  from { opacity: 0.25; transform: translateY(0); }
-  to { opacity: 0.65; transform: translateY(-5px); }
-}
 /* GLOBAL CINEMATIC RED PARTICLES */
 
 .particles-background {
