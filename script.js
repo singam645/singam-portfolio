@@ -35,7 +35,7 @@ const particleLayer = document.querySelector('.particles');
 
 if (particleLayer) {
 
-  const particleCount = window.innerWidth < 768 ? 45 : 90;
+  const particleCount = window.innerWidth < 768 ? 90 : 180;
 
   const particles = [];
 
