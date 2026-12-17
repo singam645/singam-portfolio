@@ -39,7 +39,7 @@
 
   filter: drop-shadow(0 0 8px rgba(255, 20, 55, 0.8));
 
-  animation: none;
+  animation: globalParticleFlow 35s linear infinite;
 }
 
 @keyframes globalParticleFloat {
