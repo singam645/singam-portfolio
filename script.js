@@ -101,6 +101,11 @@ if (particleLayer) {
     });
 
     particles[i].targetZ = particles[i].z;
+    particles[i].element.style.left =
+  `${particles[i].x}px`;
+
+particles[i].element.style.top =
+  `${particles[i].y}px`;
   }
 
 
