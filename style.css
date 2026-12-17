@@ -54,11 +54,15 @@
   }
 }
 
-/* HERO ONLY - CINEMATIC CRACKED GLASS */
+
+/* =================================
+   3D CINEMATIC SHATTERED GLASS
+================================= */
 
 .hero {
   position: relative;
   overflow: hidden;
+  perspective: 1200px;
 }
 
 .glass-crack-overlay {
@@ -66,20 +70,45 @@
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.8;
+  transform-style: preserve-3d;
+
   background:
-    radial-gradient(circle at 72% 38%,
-      transparent 0 8%,
-      rgba(255,255,255,0.75) 8.1%,
-      transparent 8.3%),
+    /* Impact point */
+    radial-gradient(
+      circle at 72% 38%,
+      transparent 0 4%,
+      rgba(255,255,255,0.9) 4.1%,
+      rgba(255,0,45,0.35) 4.3%,
+      transparent 5%
+    ),
+
+    /* Main glass fractures */
     repeating-conic-gradient(
-      from 10deg at 72% 38%,
-      transparent 0deg 12deg,
-      rgba(255,255,255,0.25) 12.2deg 12.35deg,
-      transparent 12.5deg 30deg
+      from 12deg at 72% 38%,
+      transparent 0deg 11deg,
+      rgba(255,255,255,0.75) 11.15deg 11.3deg,
+      rgba(255,0,45,0.25) 11.4deg 11.5deg,
+      transparent 11.7deg 25deg
+    ),
+
+    /* Glass reflections */
+    radial-gradient(
+      ellipse at 72% 38%,
+      rgba(255,255,255,0.18),
+      transparent 45%
     );
+
+  background-blend-mode: screen;
   mix-blend-mode: screen;
+
+  filter:
+    drop-shadow(0 0 3px rgba(255,255,255,0.6))
+    drop-shadow(0 0 12px rgba(255,0,45,0.35));
+
+  transform: translateZ(20px);
 }
+
 
 
 /* =================================
