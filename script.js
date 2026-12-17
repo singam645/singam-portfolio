@@ -22,12 +22,15 @@ const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
 
-// SMOOTH CINEMATIC SCROLL PARTICLES
+// CINEMATIC SCROLL + MOUSE PARTICLES
 const particleLayer = document.querySelector('.particles');
 
 if (particleLayer) {
-  let lastScrollY = window.scrollY;
 
+  let lastScrollY = window.scrollY;
+  let returnTimer;
+
+  // Current particle values
   let currentScale = 1;
   let targetScale = 1;
 
@@ -37,62 +40,108 @@ if (particleLayer) {
   let currentOpacity = 0.9;
   let targetOpacity = 0.9;
 
-  let targetY = 0;
-  let currentY = 0;
+  let currentScrollY = 0;
+  let targetScrollY = 0;
 
-  let lastDirection = 0;
-  let returnTimer;
+  let currentMouseX = 0;
+  let currentMouseY = 0;
 
-  function animateParticles() {
-    currentScale += (targetScale - currentScale) * 0.07;
-    currentBlur += (targetBlur - currentBlur) * 0.07;
-    currentOpacity += (targetOpacity - currentOpacity) * 0.07;
-    currentY += (targetY - currentY) * 0.07;
+  let targetMouseX = 0;
+  let targetMouseY = 0;
 
-    particleLayer.style.transform =
-      `translateY(${currentY}px) scale(${currentScale})`;
+  // Pause background animation initially
+  particleLayer.style.animationPlayState = 'paused';
 
-    particleLayer.style.filter =
-      `blur(${currentBlur}px) drop-shadow(0 0 8px rgba(255, 20, 55, 0.8))`;
+  // MOUSE MOVEMENT
+  window.addEventListener('pointermove', (event) => {
 
-    particleLayer.style.opacity = currentOpacity;
+    targetMouseX =
+      ((event.clientX / window.innerWidth) - 0.5) * 100;
 
-    requestAnimationFrame(animateParticles);
-  }
+    targetMouseY =
+      ((event.clientY / window.innerHeight) - 0.5) * 70;
 
+  }, { passive: true });
+
+
+  // SCROLL MOVEMENT
   window.addEventListener('scroll', () => {
-    const currentScrollY = window.scrollY;
-    const difference = currentScrollY - lastScrollY;
 
-    lastScrollY = currentScrollY;
+    const currentPosition = window.scrollY;
+    const difference = currentPosition - lastScrollY;
+
+    lastScrollY = currentPosition;
 
     if (Math.abs(difference) < 1) return;
 
     clearTimeout(returnTimer);
 
+    particleLayer.style.animationPlayState = 'running';
+
     if (difference > 0) {
-      // SCROLL DOWN: particles approach the camera
-      lastDirection = 1;
+
+      // SCROLL DOWN: PARTICLES COME TOWARDS VIEWER
+
       targetScale = 1.65;
-      targetBlur = 3;
+      targetBlur = 3.5;
       targetOpacity = 1;
-      targetY = -100;
+      targetScrollY = -100;
+
     } else {
-      // SCROLL UP: particles move away from the camera
-      lastDirection = -1;
+
+      // SCROLL UP: PARTICLES MOVE AWAY
+
       targetScale = 0.72;
       targetBlur = 0;
       targetOpacity = 0.35;
-      targetY = 100;
+      targetScrollY = 100;
+
     }
 
+    // Freeze background animation when scrolling stops
     returnTimer = setTimeout(() => {
-      targetScale = 1;
-      targetBlur = 0;
-      targetOpacity = 0.9;
-      targetY = 0;
-    }, 250);
+      particleLayer.style.animationPlayState = 'paused';
+    }, 180);
+
   }, { passive: true });
+
+
+  // SMOOTH ANIMATION
+  function animateParticles() {
+
+    const smoothness = 0.055;
+
+    currentScale += (targetScale - currentScale) * smoothness;
+    currentBlur += (targetBlur - currentBlur) * smoothness;
+    currentOpacity += (targetOpacity - currentOpacity) * smoothness;
+
+    currentScrollY +=
+      (targetScrollY - currentScrollY) * smoothness;
+
+    currentMouseX +=
+      (targetMouseX - currentMouseX) * 0.045;
+
+    currentMouseY +=
+      (targetMouseY - currentMouseY) * 0.045;
+
+
+    particleLayer.style.transform =
+      `translate3d(
+        ${currentMouseX}px,
+        ${currentScrollY + currentMouseY}px,
+        0
+      ) scale(${currentScale})`;
+
+    particleLayer.style.filter =
+      `blur(${currentBlur}px)
+       brightness(1.5)
+       drop-shadow(0 0 12px rgba(255, 20, 55, 1))
+       drop-shadow(0 0 25px rgba(255, 0, 45, 0.9))`;
+
+    particleLayer.style.opacity = currentOpacity;
+
+    requestAnimationFrame(animateParticles);
+  }
 
   animateParticles();
 }
