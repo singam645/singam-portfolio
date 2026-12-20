@@ -1,289 +1,173 @@
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// =====================================
-// MOBILE MENU
-// =====================================
-
-const toggle = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav-links');
-
-if (toggle && nav) {
-  toggle.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-  });
-
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      nav.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-    });
-  });
-}
-
-// COPYRIGHT YEAR
-const year = document.getElementById('year');
-if (year) {
-  year.textContent = new Date().getFullYear();
-}
-
-
-// =====================================
-// CINEMATIC 3D PARTICLE SYSTEM
-// =====================================
-
-const particleLayer = document.querySelector('.particles');
-
-if (particleLayer) {
-
-  const particleCount = window.innerWidth < 768 ? 90 : 180;
-
-  const particles = [];
-
-  const depthMin = -1000;
-  const depthMax = 350;
-  const depthRange = depthMax - depthMin;
-
-  let mouseX = 0;
-  let mouseY = 0;
-
-  let currentMouseX = 0;
-  let currentMouseY = 0;
-
-  let lastScrollY = window.scrollY;
-  let scrollTimer;
-
-  // CLEAR OLD PARTICLE BACKGROUND
-  particleLayer.innerHTML = '';
-  particleLayer.style.background = 'none';
-  particleLayer.style.animation = 'none';
-  particleLayer.style.perspective = '900px';
-  particleLayer.style.transformStyle = 'preserve-3d';
-
-  // RANDOM NUMBER GENERATOR
-  function random(min, max) {
-    return Math.random() * (max - min) + min;
+  /* ---------- Mobile menu ---------- */
+  var btn = document.getElementById('menu-btn');
+  var links = document.getElementById('nav-links');
+  function closeMenu() {
+    links.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Open menu');
   }
+  btn.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  links.addEventListener('click', function (e) { if (e.target.tagName === 'A') closeMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
 
-  // CREATE INDIVIDUAL PARTICLES
-  for (let i = 0; i < particleCount; i++) {
-
-    const element = document.createElement('span');
-
-    element.className = 'cinematic-particle';
-
-    const size = random(2, 7);
-
-    element.style.width = `${size}px`;
-    element.style.height = `${size}px`;
-
-    particleLayer.appendChild(element);
-
-    particles.push({
-      element,
-
-      x: random(0, window.innerWidth),
-      y: random(0, window.innerHeight),
-
-      z: random(depthMin, depthMax),
-      targetZ: 0,
-
-      size: random(0.65, 1.5),
-
-      mouseStrength: random(15, 85),
-
-      speed: random(0.65, 1.4),
-
-      glow: random(0.7, 1.3),
-
-      opacity: random(0.45, 1),
-
-      blur: random(0, 1.2)
-    });
-
-    particles[i].targetZ = particles[i].z;
-    particles[i].element.style.left =
-  `${particles[i].x}px`;
-
-particles[i].element.style.top =
-  `${particles[i].y}px`;
-  }
-
-
-  // MOUSE MOVEMENT
-  window.addEventListener('pointermove', event => {
-
-    mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
-
-    mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
-
-  }, { passive: true });
-
-
-  // SCROLL MOVEMENT
-  window.addEventListener('scroll', () => {
-
-    const currentScroll = window.scrollY;
-
-    const difference = currentScroll - lastScrollY;
-
-    lastScrollY = currentScroll;
-
-    if (Math.abs(difference) < 1) return;
-
-    // Down = towards camera
-    // Up = away from camera
-
-    particles.forEach(particle => {
-
-      particle.targetZ += difference * particle.speed * 1.15;
-
-      // Infinite depth loop
-      while (particle.targetZ > depthMax) {
-        particle.targetZ -= depthRange;
-        particle.x = random(0, window.innerWidth);
-        particle.y = random(0, window.innerHeight);
-      }
-
-      while (particle.targetZ < depthMin) {
-        particle.targetZ += depthRange;
-        particle.x = random(0, window.innerWidth);
-        particle.y = random(0, window.innerHeight);
-      }
-
-    });
-
-    clearTimeout(scrollTimer);
-
-    // Let the particles finish their smooth movement,
-    // then freeze their depth until scrolling resumes.
-    scrollTimer = setTimeout(() => {
-      particles.forEach(particle => {
-        particle.targetZ = particle.z;
+  /* ---------- Active nav link ---------- */
+  var navAnchors = Array.prototype.slice.call(links.querySelectorAll('a'));
+  if ('IntersectionObserver' in window) {
+    var secObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          navAnchors.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+          });
+        }
       });
-    }, 180);
-
-  }, { passive: true });
-
-
-  // RESIZE
-  window.addEventListener('resize', () => {
-
-    particles.forEach(particle => {
-
-      particle.x = random(0, window.innerWidth);
-      particle.y = random(0, window.innerHeight);
-
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['projects', 'about', 'services', 'skills', 'contact'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) secObs.observe(el);
     });
-
-  });
-
-
-  // ANIMATION LOOP
-  function animateParticles() {
-
-    currentMouseX += (mouseX - currentMouseX) * 0.075;
-    currentMouseY += (mouseY - currentMouseY) * 0.075;
-
-    particles.forEach(particle => {
-
-      // Smooth depth movement
-      particle.z += (particle.targetZ - particle.z) * 0.09;
-
-      // Individual mouse attraction
-      const moveX = currentMouseX * particle.mouseStrength;
-      const moveY = currentMouseY * particle.mouseStrength;
-
-      // Perspective scale
-      const perspectiveScale =
-        900 / (900 - particle.z);
-
-      const finalScale =
-        perspectiveScale * particle.size;
-
-      // Individual glow and depth
-      const depthGlow =
-        Math.max(0.5, Math.min(1.8, perspectiveScale));
-
-      const finalOpacity =
-        Math.min(1, particle.opacity * depthGlow);
-
-      const finalBlur =
-        particle.blur + Math.max(0, particle.z - 100) * 0.003;
-
-      particle.element.style.opacity = finalOpacity;
-
-      particle.element.style.filter =
-        `blur(${finalBlur}px) brightness(${1.5 * particle.glow})`;
-
-      particle.element.style.transform =
-        `translate3d(
-          ${moveX}px,
-          ${moveY}px,
-          ${particle.z}px
-        ) scale(${finalScale})`;
-
-    });
-
-    requestAnimationFrame(animateParticles);
   }
 
-  animateParticles();
-}
-
-
-
-
-
-/* =================================
-   5-PIECE DEEP RED PORTAL
-================================= */
-
-const portalHero = document.querySelector(".hero");
-const portalGlow = document.querySelector(".portal-glow");
-const glassPieces = document.querySelectorAll(".glass-shards span");
-
-const portalDirections = [
-  [-1, 0, -35],
-  [-1, 0, -20],
-  [0, -1, 0],
-  [1, 0, 20],
-  [1, 0, 35]
-];
-
-let portalProgress = 0;
-let portalTarget = 0;
-
-function updatePortal() {
-  if (!portalHero || glassPieces.length !== 5) return;
-
-  const heroTop = portalHero.getBoundingClientRect().top;
-
-  portalTarget = Math.max(0, Math.min(1, -heroTop / 300));
-
-  portalProgress += (portalTarget - portalProgress) * 0.12;
-
-  glassPieces.forEach((piece, index) => {
-    const [direction, vertical, rotation] = portalDirections[index];
-
-    const distance = portalProgress * 240;
-    const x = direction * distance;
-    const y = vertical * distance;
-    const rotate = rotation * portalProgress;
-    const depth = portalProgress * 180;
-
-    piece.style.transform =
-      `translate3d(${x}px, ${y}px, ${depth}px) rotateY(${rotate}deg)`;
-
-    piece.style.opacity = 1 - portalProgress * 0.25;
-  });
-
-  if (portalGlow) {
-    portalGlow.style.opacity = portalProgress;
-    portalGlow.style.transform =
-      `translate(-50%, -50%) scale(${0.65 + portalProgress * 0.8})`;
+  /* ---------- Scroll reveal ---------- */
+  var revealEls = document.querySelectorAll('.reveal, .reveal-3d');
+  if (!('IntersectionObserver' in window) || reduce) {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var el = en.target;
+          var sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+          el.style.transitionDelay = Math.min(sibs, 5) * 90 + 'ms';
+          el.classList.add('in');
+          revObs.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(function (el) { revObs.observe(el); });
   }
 
-  requestAnimationFrame(updatePortal);
-}
+  /* ---------- Count-up stats ---------- */
+  // Set data-count="108" in index.html (and the text to 0) to animate a number.
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var target = parseFloat(el.getAttribute('data-count'));
+    if (!target || reduce) { if (target) el.textContent = target; return; }
+    var started = false;
+    var obs = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting || started) return;
+      started = true;
+      var t0 = performance.now(), dur = 1600;
+      (function tick(now) {
+        var p = Math.min((now - t0) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+      obs.disconnect();
+    }, { threshold: 0.6 });
+    obs.observe(el);
+  });
 
-updatePortal();
+  /* ---------- Card tilt ---------- */
+  if (!reduce && window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transitionDelay = '0ms';
+        card.style.transform = 'perspective(900px) rotateY(' + x * 8 + 'deg) rotateX(' + (-y * 8) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    });
+  }
+
+  /* ---------- Contact form: opens an email draft ---------- */
+  var form = document.getElementById('contact-form');
+  var note = document.getElementById('form-note');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.elements.name.value.trim();
+    var email = form.elements.email.value.trim();
+    var msg = form.elements.message.value.trim();
+    if (!name || !email || !msg) {
+      note.textContent = 'Please fill in your name, email and message.';
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      note.textContent = 'That email address does not look right.';
+      return;
+    }
+    var subject = 'Project enquiry from ' + name;
+    var body = msg + '\n\n' + name + '\n' + email;
+    note.textContent = 'Opening your email app. You can also message on WhatsApp: +91 70137 73517.';
+    window.location.href = 'mailto:chakrapani.visuals@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+
+  /* ---------- Red particle glow background ---------- */
+  var canvas = document.getElementById('particles');
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, dots = [];
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.max(28, Math.min(70, Math.round(W / 22)));
+    dots = [];
+    for (var i = 0; i < count; i++) {
+      dots.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.5 + Math.pow(Math.random(), 3) * 16,
+        vy: 0.08 + Math.random() * 0.35,
+        vx: (Math.random() - 0.5) * 0.15,
+        a: 0.25 + Math.random() * 0.6
+      });
+    }
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      var g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 2.6);
+      g.addColorStop(0, 'rgba(255,42,60,' + d.a + ')');
+      g.addColorStop(0.35, 'rgba(255,42,60,' + d.a * 0.45 + ')');
+      g.addColorStop(1, 'rgba(255,42,60,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function step() {
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      d.y -= d.vy; d.x += d.vx;
+      if (d.y < -d.r * 3) { d.y = H + d.r * 3; d.x = Math.random() * W; }
+      if (d.x < -50) d.x = W + 50;
+      if (d.x > W + 50) d.x = -50;
+    }
+    draw();
+    if (!document.hidden) requestAnimationFrame(step);
+  }
+
+  resize();
+  var rt;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+  if (!reduce) {
+    requestAnimationFrame(step);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) requestAnimationFrame(step); });
+  }
+})();

@@ -1,50 +1,237 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Singam Chakrapani — Video Editor and Motion Designer.">
-  <title>Singam Chakrapani | Video Editor & Motion Designer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Singam Chakrapani | Graphic Designer, Animation &amp; VFX Artist</title>
+  <meta name="description" content="Portfolio of Singam Chakrapani Yadav, a graphic designer, animation artist and VFX artist. Posters, motion graphics and visual effects with a cinematic edge.">
+  <meta name="theme-color" content="#050506">
+  <meta property="og:title" content="Singam Chakrapani | Graphic Designer, Animation &amp; VFX Artist">
+  <meta property="og:description" content="Posters, motion graphics and VFX with a cinematic edge.">
+  <meta property="og:image" content="assets/singam-hero.webp">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
-  <div class="particles-background">
-  <div class="particles"></div>
-</div>
-  <header class="site-header"><a class="logo" href="#home">SCV<span>.</span></a>
-    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="nav-links"><a href="#projects">Projects</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#contact">Contact</a><a class="nav-cta" href="#contact">Let's Talk ↗</a></nav>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <a class="logo" href="#top" aria-label="Singam Chakrapani, back to top"><span>S</span>INGAM.</a>
+    <nav class="nav-links" id="nav-links" aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="pill-red" href="#contact">Let's talk</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
   </header>
-  <main>
-    <section class="hero" id="home">
-      <div class="glass-crack-overlay"></div>
-      <div class="glass-shards">
-       <span></span>
-       <span></span>
-       <span></span>
-       <span></span>
-       <span></span>
-     </div>
-      <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
-      <div class="hero-copy">
-        <p class="eyebrow">VISUAL STORYTELLER · DIGITAL CREATIVE</p>
-        <h1>Singam<br><span>Chakrapani</span></h1>
-        <h2>VIDEO EDITOR <i>/</i> MOTION DESIGNER</h2>
-        <p class="tagline">Turning ideas into visual stories.</p>
-        <p class="intro">I’m a video editor and motion design enthusiast who enjoys shaping raw footage into stories that connect with people. I create engaging visuals through thoughtful editing, motion and design.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#projects">▶ &nbsp; Explore My Work</a><a class="btn btn-outline" href="#contact">Get in Touch ↗</a></div>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero-wrap">
+      <div class="hero">
+        <div class="hero-photo">
+          <img src="assets/singam-hero.webp" alt="Portrait of Singam Chakrapani Yadav against a red shattered-glass background" fetchpriority="high">
+        </div>
+        <div class="shard shard-a" aria-hidden="true"></div>
+        <div class="shard shard-b" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">Graphic designer <i>•</i> Animation &amp; VFX</p>
+          <h1>Singam</h1>
+          <p class="roles">Graphic Design <b>/</b> Motion <b>/</b> VFX</p>
+          <p class="tagline">Posters, animation and visual effects with a cinematic edge, made to make your brand hard to scroll past.</p>
+          <div class="hero-cta">
+            <a class="btn-glossy" href="#projects">Explore my work</a>
+            <a class="btn-ghost" href="#contact">Get in touch</a>
+          </div>
+        </div>
       </div>
-      <div class="hero-art" aria-label="Cinematic portrait artwork"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="portrait-frame"><img src="assets/singam-hero.webp" alt="Cinematic portrait artwork for Singam Chakrapani"></div></div>
-      <div class="hero-foot"><span>BASED IN INDIA</span><span>EDIT · DESIGN · CREATE</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>
-    <section class="section" id="projects"><div class="section-top"><p class="eyebrow">SELECTED CREATIONS</p><span>01 / WORK</span></div><h2 class="section-title">A few things I’ve <span>made.</span></h2><p class="section-intro">A selection of video edits, motion design and creative experiments. Project videos will be added here.</p>
-      <div class="project-grid"><article class="project-card"><div class="project-visual visual-one"><span>01</span><b>VIDEO<br>EDITING</b></div><h3>Brand & Promotional Videos</h3><p>Story-led edits · Coming soon</p></article><article class="project-card"><div class="project-visual visual-two"><span>02</span><b>MOTION<br>DESIGN</b></div><h3>Motion Graphics</h3><p>Design in motion · Coming soon</p></article><article class="project-card"><div class="project-visual visual-three"><span>03</span><b>SOCIAL<br>CONTENT</b></div><h3>Social Media Content</h3><p>Short-form storytelling · Coming soon</p></article></div>
+
+    <!-- STATS -->
+    <section class="wrap stats-wrap">
+      <div class="stats reveal">
+        <div class="stat"><div class="num"><span data-count="0">[00]</span><sup>+</sup></div><i></i><p>Satisfied clients</p></div>
+        <div class="stat"><div class="num"><span data-count="0">[00]</span><sup>%</sup></div><i></i><p>Premium edits</p></div>
+        <div class="stat"><div class="num"><span data-count="0">[00]</span><sup>K+</sup></div><i></i><p>Views on client work</p></div>
+      </div>
     </section>
-    <section class="section about-section" id="about"><div class="section-top"><p class="eyebrow">A LITTLE ABOUT ME</p><span>02 / ABOUT</span></div><div class="about-layout"><h2 class="section-title">Making visuals<br>with <span>purpose.</span></h2><div><p>I’m Singam Chakrapani, a video editor and motion design enthusiast. I enjoy turning raw footage into clear, engaging visual stories and exploring the details that make content memorable.</p><p>From pacing and transitions to motion and visual design, I’m always learning, experimenting and finding better ways to communicate through video.</p></div></div></section>
-    <section class="section" id="skills"><div class="section-top"><p class="eyebrow">TOOLS OF MY TRADE</p><span>03 / SKILLS</span></div><h2 class="section-title">Ideas brought to <span>life.</span></h2><div class="skill-list"><span>Premiere Pro</span><span>After Effects</span><span>Photoshop</span><span>CapCut</span><span>Canva</span><span>AI Tools</span></div></section>
-    <section class="contact-section" id="contact"><p class="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let’s create<br>something <span>great.</span></h2><a class="btn btn-primary" href="mailto:chakrapani.visuals@gmail.com">chakrapani.visuals@gmail.com ↗</a><a class="social-link" href="https://www.instagram.com/singam.08/" target="_blank" rel="noreferrer">Instagram @singam.08 ↗</a></section>
+
+    <!-- PROJECTS -->
+    <section class="wrap section" id="projects">
+      <header class="sec-head reveal">
+        <p class="kicker">Featured works</p>
+        <h2>Projects.</h2>
+        <span class="bar"></span>
+        <!-- TODO: put your Google Drive / YouTube folder link in the href below -->
+        <a class="drive-btn" href="#contact">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Open full quality drive folder <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <!-- Each card: replace the gradient with <img src="assets/yourfile.webp" alt="..."> and set the link in href -->
+      <div class="project-grid">
+        <a class="card from-left reveal-3d" href="#contact">
+          <div class="thumb t1"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>Motion graphics</span></div>
+        </a>
+        <a class="card from-up reveal-3d" href="#contact">
+          <div class="thumb t2"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>VFX</span></div>
+        </a>
+        <a class="card from-right reveal-3d" href="#contact">
+          <div class="thumb t3"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>Animation</span></div>
+        </a>
+        <a class="card from-left reveal-3d" href="#contact">
+          <div class="thumb t4"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>Poster design</span></div>
+        </a>
+        <a class="card from-up reveal-3d" href="#contact">
+          <div class="thumb t5"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>Social media</span></div>
+        </a>
+        <a class="card from-right reveal-3d" href="#contact">
+          <div class="thumb t6"><span class="play" aria-hidden="true"></span><em>Add image</em></div>
+          <div class="meta"><strong>[PROJECT TITLE]</strong><span>Branding</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="wrap section" id="about">
+      <div class="about">
+        <div class="about-text">
+          <header class="sec-head left reveal">
+            <p class="kicker">The story behind the work</p>
+            <h2>About<br>Singam.</h2>
+            <span class="bar"></span>
+          </header>
+          <div class="glass-card reveal">
+            <p>I'm Singam Chakrapani Yadav, a graphic designer, animation artist and VFX artist. I build posters, motion graphics and short videos for brands and small businesses. [ADD 1-2 SENTENCES ABOUT YOUR STYLE AND EXPERIENCE]</p>
+            <p class="mini">Core toolkit &amp; proficiencies</p>
+            <ul class="chips">
+              <li>After Effects</li><li>Premiere Pro</li><li>Photoshop</li><li>Canva</li>
+              <li>Motion Graphics</li><li>VFX Compositing</li><li>Poster Design</li><li>Animation</li>
+            </ul>
+          </div>
+        </div>
+        <div class="about-photo reveal">
+          <svg class="hang" viewBox="0 0 300 120" aria-hidden="true"><path d="M150 6 L26 120 M150 6 L274 120" stroke="rgba(255,255,255,.5)" stroke-width="1.5" fill="none"/><circle cx="150" cy="6" r="5" fill="#d9d3d1"/></svg>
+          <figure class="frame">
+            <div class="frame-img"><img src="assets/singam-about.webp" alt="Singam Chakrapani Yadav" loading="lazy"></div>
+            <figcaption><strong>Singam Chakrapani</strong><span>Graphic &amp; VFX artist</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="wrap section narrow" id="services">
+      <header class="sec-head reveal">
+        <p class="kicker">Engagement rates</p>
+        <h2>Services &amp; pricing.</h2>
+        <span class="bar"></span>
+      </header>
+      <ul class="services">
+        <li class="reveal"><span class="n">01</span><h3>Poster &amp; Social Design</h3><div class="price"><small>From - To</small><b>[PRICE RANGE]</b></div><a class="go" href="#contact" aria-label="Ask about Poster and Social Design">↗</a></li>
+        <li class="reveal"><span class="n">02</span><h3>Motion Graphics Video</h3><div class="price"><small>From - To</small><b>[PRICE RANGE]</b></div><a class="go" href="#contact" aria-label="Ask about Motion Graphics Video">↗</a></li>
+        <li class="reveal"><span class="n">03</span><h3>2D Animation</h3><div class="price"><small>From - To</small><b>[PRICE RANGE]</b></div><a class="go" href="#contact" aria-label="Ask about 2D Animation">↗</a></li>
+        <li class="reveal"><span class="n">04</span><h3>VFX &amp; Compositing</h3><div class="price"><small>From - To</small><b>[PRICE RANGE]</b></div><a class="go" href="#contact" aria-label="Ask about VFX and Compositing">↗</a></li>
+        <li class="reveal"><span class="n">05</span><h3>Video Editing</h3><div class="price"><small>From - To</small><b>[PRICE RANGE]</b></div><a class="go" href="#contact" aria-label="Ask about Video Editing">↗</a></li>
+      </ul>
+      <p class="foot-note reveal">Final prices depend on length, complexity and delivery timeline.</p>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="wrap section" id="skills">
+      <header class="sec-head reveal">
+        <p class="kicker">Abilities &amp; expertise</p>
+        <h2>Technical skills.</h2>
+        <span class="bar"></span>
+      </header>
+      <div class="skills">
+        <div class="skill reveal"><div><h3>Motion Graphics</h3><small>After Effects</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>VFX Compositing</h3><small>Visual effects</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>Poster Design</h3><small>Photoshop</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>Video Editing</h3><small>Premiere Pro</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>2D Animation</h3><small>Animation</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>Social Media Design</h3><small>Canva</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>Photo Retouching</h3><small>Photoshop</small></div><span class="level">[LEVEL]</span></div>
+        <div class="skill reveal"><div><h3>Brand Identity</h3><small>Design</small></div><span class="level">[LEVEL]</span></div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="wrap section" id="tools">
+      <header class="sec-head reveal">
+        <p class="kicker">Software &amp; tools</p>
+        <h2>My arsenal.</h2>
+        <span class="bar"></span>
+      </header>
+      <div class="tools">
+        <div class="tool reveal"><b class="ps">Ps</b><span>Adobe<br>Photoshop</span></div>
+        <div class="tool reveal"><b class="ae">Ae</b><span>Adobe<br>After Effects</span></div>
+        <div class="tool reveal"><b class="pr">Pr</b><span>Adobe<br>Premiere Pro</span></div>
+        <div class="tool reveal"><b class="cv">Cv</b><span>Canva</span></div>
+        <div class="tool reveal"><b class="el">11</b><span>ElevenLabs</span></div>
+        <div class="tool reveal"><b class="gm">Gm</b><span>Gemini</span></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="wrap section narrow" id="contact">
+      <header class="sec-head reveal">
+        <p class="kicker">Let's get in touch</p>
+        <h2>Contact.</h2>
+        <span class="bar"></span>
+      </header>
+      <div class="contact">
+        <div class="contact-list">
+          <a class="contact-item reveal" href="https://wa.me/917013773517" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c.3 3 2.5 5.2 6 6l1-1.5-2-1-.8.8c-1-.4-1.8-1.2-2.2-2.2l.8-.8-1-2z" fill="currentColor"/></svg>
+            <span><small>WhatsApp</small><b>+91 70137 73517</b></span>
+          </a>
+          <a class="contact-item reveal" href="mailto:chakrapani.visuals@gmail.com">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span><small>Email</small><b>chakrapani.visuals@gmail.com</b></span>
+          </a>
+          <a class="contact-item reveal" href="https://instagram.com/singam.arts" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg>
+            <span><small>Instagram</small><b>@singam.arts</b></span>
+          </a>
+        </div>
+        <form class="form reveal" id="contact-form" novalidate>
+          <div class="row">
+            <label>Your name<input id="f-name" name="name" type="text" placeholder="Full name" autocomplete="name" required></label>
+            <label>Email address<input id="f-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+          </div>
+          <label>Message &amp; project scope<textarea id="f-msg" name="message" rows="5" placeholder="Let's build something cinematic together..." required></textarea></label>
+          <p class="form-note" id="form-note" role="status"></p>
+          <button class="btn-glossy" type="submit">Send message</button>
+        </form>
+      </div>
+    </section>
   </main>
-  <footer><a class="logo" href="#home">SCV<span>.</span></a><p>© <span id="year"></span> Singam Chakrapani. Made with creativity.</p><a href="#home">Back to top ↑</a></footer>
+
+  <footer class="footer">
+    <div class="foot-in">
+      <a class="logo" href="#top"><span>S</span>INGAM.</a>
+      <p>© 2026 Singam Chakrapani Yadav. Graphic designer &amp; VFX artist.</p>
+      <nav aria-label="Footer"><a href="#top">Top</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+    </div>
+  </footer>
+
   <script src="script.js"></script>
-</body></html>
+</body>
+</html>
