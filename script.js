@@ -111,7 +111,17 @@
     window.location.href = 'mailto:chakrapani.visuals@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   });
 
-  /* ---------- Red particle glow background ---------- */
+  /* ---------- Shared pointer (for tilt + particles) ---------- */
+  var ptr = { x: -9999, y: -9999, nx: 0, ny: 0, tx: 0, ty: 0, cx: 0, cy: 0, active: false };
+  window.addEventListener('mousemove', function (e) {
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    ptr.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ptr.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    ptr.active = true;
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { ptr.x = ptr.y = -9999; ptr.tx = ptr.ty = 0; });
+
+  /* ---------- Red particle glow background (reacts to the cursor) ---------- */
   var canvas = document.getElementById('particles');
   var ctx = canvas.getContext('2d');
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,45 +131,68 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(28, Math.min(70, Math.round(W / 22)));
+    var count = Math.max(34, Math.min(80, Math.round(W / 20)));
     dots = [];
     for (var i = 0; i < count; i++) {
+      var z = 0.3 + Math.random() * 1.1;           // depth: bigger z = closer to the viewer
       dots.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: 1.5 + Math.pow(Math.random(), 3) * 16,
-        vy: 0.08 + Math.random() * 0.35,
-        vx: (Math.random() - 0.5) * 0.15,
+        z: z,
+        r: (1.2 + Math.pow(Math.random(), 3) * 15) * (0.6 + z * 0.5),
+        vy: (0.06 + Math.random() * 0.3) * z,
+        vx: (Math.random() - 0.5) * 0.14,
+        px: 0, py: 0,                               // push from the cursor
+        ph: Math.random() * 6.28,
         a: 0.25 + Math.random() * 0.6
       });
     }
-    draw();
+    draw(0);
   }
 
-  function draw() {
+  function draw(t) {
     ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
     for (var i = 0; i < dots.length; i++) {
       var d = dots[i];
-      var g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 2.6);
-      g.addColorStop(0, 'rgba(255,42,60,' + d.a + ')');
-      g.addColorStop(0.35, 'rgba(255,42,60,' + d.a * 0.45 + ')');
+      var x = d.x + d.px - ptr.cx * 26 * d.z;
+      var y = d.y + d.py - ptr.cy * 18 * d.z;
+      var dx = x - ptr.x, dy = y - ptr.y;
+      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 220);
+      var tw = 0.82 + 0.18 * Math.sin(t * 0.0016 + d.ph);
+      var al = Math.min(1, d.a * tw + near * 0.55);
+      var rr = d.r * (1 + near * 0.6) * 2.6;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, 'rgba(255,42,60,' + al + ')');
+      g.addColorStop(0.35, 'rgba(255,42,60,' + al * 0.45 + ')');
       g.addColorStop(1, 'rgba(255,42,60,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r * 2.6, 0, Math.PI * 2);
+      ctx.arc(x, y, rr, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  function step() {
+  function step(t) {
+    ptr.cx += (ptr.tx - ptr.cx) * 0.06;
+    ptr.cy += (ptr.ty - ptr.cy) * 0.06;
     for (var i = 0; i < dots.length; i++) {
       var d = dots[i];
       d.y -= d.vy; d.x += d.vx;
+      // gentle push away from the cursor, then spring back
+      var dx = d.x + d.px - ptr.x, dy = d.y + d.py - ptr.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 170 && dist > 0.1) {
+        var f = (1 - dist / 170) * 2.2;
+        d.px += (dx / dist) * f; d.py += (dy / dist) * f;
+      }
+      d.px *= 0.96; d.py *= 0.96;
       if (d.y < -d.r * 3) { d.y = H + d.r * 3; d.x = Math.random() * W; }
       if (d.x < -50) d.x = W + 50;
       if (d.x > W + 50) d.x = -50;
     }
-    draw();
+    draw(t);
     if (!document.hidden) requestAnimationFrame(step);
   }
 
@@ -268,6 +301,28 @@
     window.addEventListener('load', function () { lastP = -1; buildShatter(); });
   }
 
+  /* Hero 3D tilt that follows the cursor */
+  var tiltOn = !reduce && stage && window.matchMedia('(hover: hover)').matches;
+  var tcx = 0, tcy = 0;
+  function tiltLoop() {
+    var p = clamp(window.scrollY / (heroH * 0.95 || 600), 0, 1);
+    var k = 1 - clamp(p * 7, 0, 1);
+    tcx += (ptr.tx - tcx) * 0.07;
+    tcy += (ptr.ty - tcy) * 0.07;
+    stage.style.setProperty('--rx', (-tcy * 3.4 * k).toFixed(3) + 'deg');
+    stage.style.setProperty('--ry', (tcx * 5.2 * k).toFixed(3) + 'deg');
+    stage.style.setProperty('--px', (tcx * k).toFixed(3));
+    stage.style.setProperty('--py', (tcy * k).toFixed(3));
+    // lit glass pane brightens as the cursor nears the visor side of the hero
+    var r = stage.getBoundingClientRect();
+    var hx = (ptr.x - r.left) / (r.width || 1), hy = (ptr.y - r.top) / (r.height || 1);
+    var dd = Math.sqrt(Math.pow(hx - 0.42, 2) + Math.pow(hy - 0.3, 2));
+    var lit = ptr.x < -9000 ? 0.18 : clamp(0.9 - dd * 1.3, 0.12, 0.9);
+    stage.style.setProperty('--pane', lit.toFixed(3));
+    requestAnimationFrame(tiltLoop);
+  }
+  if (tiltOn) requestAnimationFrame(tiltLoop);
+
   /* Cursor cracks over the hero */
   if (!reduce && fx && window.matchMedia('(hover: hover)').matches) {
     var fctx = fx.getContext('2d');
@@ -316,6 +371,18 @@
       });
       if (cracks.length) requestAnimationFrame(drawFx); else running = false;
     }
+    // sparks when the cursor touches the buttons
+    stage.querySelectorAll('.btn-glossy, .btn-ghost').forEach(function (b) {
+      var lastB = 0;
+      b.addEventListener('mousemove', function (e) {
+        var now = performance.now();
+        if (now - lastB < 140) return;
+        lastB = now;
+        var r = stage.getBoundingClientRect();
+        spawn(e.clientX - r.left, e.clientY - r.top);
+      });
+    });
+
     hero.addEventListener('mousemove', function (e) {
       var r = stage.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;

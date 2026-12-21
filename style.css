@@ -300,3 +300,40 @@ main,.footer{position:relative;z-index:1}
 
 .hero-cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .hero-cracks path{fill:none;stroke:rgba(255,255,255,.28);stroke-width:1;vector-effect:non-scaling-stroke}
+
+/* 3D tilt, depth layers, lit glass pane */
+.hero-wrap{perspective:1700px}
+.hero-stage{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;will-change:transform}
+.hero-stage::before{
+  content:"";position:absolute;left:6%;right:6%;bottom:-34px;height:70px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,42,60,.55),rgba(255,42,60,0) 70%);filter:blur(14px);
+}
+.hero-photo{transform:translate3d(calc(var(--px,0) * -16px),calc(var(--py,0) * -10px),0) scale(1.04)}
+.hero-copy{transform:translate3d(calc(var(--px,0) * 12px),calc(var(--py,0) * 8px),0)}
+.shard-a,.shard-b{transform:translate3d(calc(var(--px,0) * 22px),calc(var(--py,0) * 14px),0)}
+.pane{
+  position:absolute;left:3%;top:0;width:42%;height:62%;z-index:1;pointer-events:none;
+  clip-path:polygon(0 0,100% 0,78% 100%,0 70%);
+  background:linear-gradient(115deg,rgba(255,255,255,.62),rgba(255,255,255,.08) 70%);
+  mix-blend-mode:screen;opacity:var(--pane,.18);transition:opacity .25s linear;
+}
+.hero-cracks{transform:translate3d(calc(var(--px,0) * 8px),calc(var(--py,0) * 5px),0)}
+
+/* glossy glass capsule button */
+.btn-glossy{position:relative;overflow:hidden;isolation:isolate;transition:transform .25s,box-shadow .3s,border-color .3s,letter-spacing .3s}
+.btn-glossy::before{
+  content:"";position:absolute;left:3px;top:4px;bottom:4px;width:26px;border-radius:999px;z-index:-1;
+  background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,0));
+}
+.btn-glossy::after{
+  content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;transform:skewX(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));
+  transition:left .7s ease;
+}
+.btn-glossy:hover{letter-spacing:1.6px;transform:translateY(-2px) scale(1.03)}
+.btn-glossy:hover::after{left:120%}
+.btn-glossy:active{transform:translateY(0) scale(.97)}
+.btn-ghost:hover{transform:translateY(-2px)}
+.btn-ghost{transition:background .2s,border-color .2s,transform .25s}
+@media (hover:none){.hero-stage{transform:none}}
+@media (prefers-reduced-motion:reduce){.hero-stage{transform:none}.hero-photo,.hero-copy,.shard-a,.shard-b{transform:none}}
