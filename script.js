@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false; // hero glass + particles always run (the design depends on them)
 
   /* ---------- Mobile menu ---------- */
   var btn = document.getElementById('menu-btn');
@@ -119,6 +119,12 @@
     ptr.ty = (e.clientY / window.innerHeight - 0.5) * 2;
     ptr.active = true;
   }, { passive: true });
+  window.addEventListener('touchmove', function (e) {        // phones: finger drag drives the particle parallax
+    var t = e.touches[0]; if (!t) return;
+    ptr.tx = (t.clientX / window.innerWidth - 0.5) * 2;
+    ptr.ty = (t.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+  window.addEventListener('touchend', function () { ptr.tx = ptr.ty = 0; }, { passive: true });
   document.documentElement.addEventListener('mouseleave', function () { ptr.x = ptr.y = -9999; ptr.tx = ptr.ty = 0; });
 
   /* ---------- Red particle glow background: a real depth field ----------
@@ -223,7 +229,7 @@
     7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
   };
   var GP = [[1, 2, 10, 9], [2, 3, 11, 10], [3, 4, 5, 11], [9, 10, 12, 7, 8], [10, 11, 5, 6, 7, 12]];
-  var glassPolys = [];
+  var glassPolys = [], GVp = null;
   var lit = [0, 0, 0, 0, 0], lpx = [0, 0, 0, 0, 0], lpy = [0, 0, 0, 0, 0];
   var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -239,11 +245,18 @@
     if (!hero) return;
     var old = hero.querySelector('.glass-layer');
     if (old) old.remove();
-    var w = hero.offsetWidth, h = hero.offsetHeight;
+    var w = hero.offsetWidth, H = hero.offsetHeight, h = H;
+    var ph = hero.querySelector('.hero-photo');
+    var photoOnly = window.innerWidth <= 760 && ph && ph.offsetHeight && ph.offsetHeight < H - 40;
+    if (photoOnly) h = ph.offsetHeight;          // phone: glass lives on the photo card only
+    var frac = h / H;
+    GVp = {};
+    for (var vk in GV) GVp[vk] = [GV[vk][0], GV[vk][1] >= 1 ? 1 : GV[vk][1] * frac];
     var layer = document.createElement('div');
     layer.className = 'glass-layer';
+    if (photoOnly) layer.style.height = h + 'px';
     layer.setAttribute('aria-hidden', 'true');
-    var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'class': 'glass-bevel' });
+    var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + H, width: w, height: H, 'class': 'glass-bevel' });
     var defs = svgEl('defs', {});
     svg.appendChild(defs);
     glassPolys = [];
@@ -311,7 +324,7 @@
     var small = window.innerWidth < 760;
     var k = small ? 0.55 : 1;
     buildGlass();
-    var V = GV;
+    var V = GVp || GV;
     var defs = [
       { v: [1, 2, 10, 9],         tx: -170, ty: -90,  tz: 150, rx: 16,  ry: -30, rz: -7, delay: 0.00, ang: 120 },
       { v: [2, 3, 11, 10],        tx: 10,   ty: -150, tz: 280, rx: 24,  ry: 12,  rz: 5,  delay: 0.04, ang: 160 },
@@ -425,7 +438,7 @@
   if (tiltOn) requestAnimationFrame(tiltLoop);
 
   /* Cursor cracks over the hero */
-  if (!reduce && fx && window.matchMedia('(hover: hover)').matches) {
+  if (!reduce && fx) {
     var fctx = fx.getContext('2d');
     // ---- slicing: a blade cut follows the cursor and fades ----
     var cuts = [];                       // {x1,y1,x2,y2,born}
@@ -486,5 +499,11 @@
       addCut(x, y);
     });
     hero.addEventListener('mouseleave', function () { lastX = lastY = null; });
+    hero.addEventListener('touchmove', function (e) {       // finger slices on phones
+      var t = e.touches[0]; if (!t) return;
+      var r = stage.getBoundingClientRect();
+      addCut(t.clientX - r.left, t.clientY - r.top);
+    }, { passive: true });
+    hero.addEventListener('touchend', function () { lastX = lastY = null; }, { passive: true });
   }
 })();
