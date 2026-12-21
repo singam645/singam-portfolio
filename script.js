@@ -137,7 +137,7 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(90, Math.min(220, Math.round(W / 8)));
+    var count = Math.max(160, Math.min(380, Math.round(W / 4.5)));
     dots = [];
     for (var i = 0; i < count; i++) {
       dots.push({
