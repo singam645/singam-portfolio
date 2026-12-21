@@ -372,3 +372,13 @@ main,.footer{position:relative;z-index:1}
 .bev3 .band.dark{stroke-width:calc(7px + var(--lit3,0) * 5px)}
 .bev4 .band.dark{stroke-width:calc(7px + var(--lit4,0) * 5px)}
 .bev5 .band.dark{stroke-width:calc(7px + var(--lit5,0) * 5px)}
+
+/* bevelled outer outline of the glass */
+.hero::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255,255,255,.55),
+    inset 5px 5px 9px -3px rgba(255,255,255,.22),
+    inset 12px 12px 22px -14px rgba(255,255,255,.18),
+    inset -1.5px -1.5px 0 rgba(0,0,0,.85),
+    inset -6px -6px 10px -3px rgba(0,0,0,.6),
+    inset 0 0 0 1px rgba(255,60,75,.22)}

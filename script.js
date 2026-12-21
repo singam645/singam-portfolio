@@ -121,123 +121,83 @@
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', function () { ptr.x = ptr.y = -9999; ptr.tx = ptr.ty = 0; });
 
-  /* ---------- Red particle glow background (reacts to cursor + scroll) ---------- */
+  /* ---------- Red particle glow background: a real depth field ----------
+     Every particle has its own depth (z), size, glow, speed and parallax.
+     Scroll down = fly toward the camera, scroll up = drift away. Depth wraps
+     (fades out at one end, fades in at the other) so the field never ends.
+     When scrolling stops the motion eases out and the particles hold still. */
   var canvas = document.getElementById('particles');
   var ctx = canvas.getContext('2d');
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0, dots = [], embers = [];
+  var W = 0, H = 0, dots = [];
+  var Z_MIN = 0.4, Z_MAX = 1.9, Z_RANGE = Z_MAX - Z_MIN;
   var scrollV = 0, lastScrollY = window.scrollY;
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var base = Math.max(40, Math.min(90, Math.round(W / 18)));
+    var count = Math.max(46, Math.min(110, Math.round(W / 16)));
     dots = [];
-    for (var i = 0; i < base; i++) {
-      var layer = i % 6 === 0 ? 2 : (i % 3 === 0 ? 1 : 0); // 0 far, 1 mid, 2 near bokeh
-      var z = layer === 2 ? 1.5 + Math.random() * 0.6 : (layer === 1 ? 0.9 + Math.random() * 0.4 : 0.35 + Math.random() * 0.4);
-      var r = layer === 2 ? 18 + Math.random() * 26 : (layer === 1 ? 4 + Math.random() * 8 : 1.2 + Math.random() * 2.6);
+    for (var i = 0; i < count; i++) {
       dots.push({
-        x: Math.random() * W, y: Math.random() * H, z: z, layer: layer, r: r,
-        vy: (0.05 + Math.random() * 0.28) * z, vx: (Math.random() - 0.5) * 0.18,
-        px: 0, py: 0, ph: Math.random() * 6.28,
-        a: layer === 2 ? 0.22 + Math.random() * 0.2 : 0.3 + Math.random() * 0.6
+        x: (Math.random() * 2 - 1) * 1.7,            // world position, centre = 0
+        y: (Math.random() * 2 - 1) * 1.7,
+        z: Z_MIN + Math.random() * Z_RANGE,          // own depth
+        r: 1.5 + Math.pow(Math.random(), 3) * 15,    // own size
+        a: 0.3 + Math.random() * 0.6,                // own glow
+        spd: 0.55 + Math.random() * 1.1,             // own scroll speed
+        ease: 0.05 + Math.random() * 0.09,           // own inertia
+        par: 0.5 + Math.random() * 1.2,              // own mouse parallax
+        vz: 0, ph: Math.random() * 6.28
       });
     }
     draw(0);
   }
 
+  function smooth01(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    var i, d;
-    for (i = 0; i < dots.length; i++) {
-      d = dots[i];
-      var x = d.x + d.px - ptr.cx * 46 * d.z;
-      var y = d.y + d.py - ptr.cy * 32 * d.z;
-      var dx = x - ptr.x, dy = y - ptr.y;
-      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 260);
-      var tw = 0.8 + 0.2 * Math.sin(t * 0.0017 + d.ph);
-      var al = Math.min(1, d.a * tw + near * 0.6);
-      var rr = d.r * (1 + near * 0.7) * (d.layer === 2 ? 1.6 : 2.6);
-      var stretch = Math.min(Math.abs(scrollV) * d.z * 0.05, 1.6);
+    var cx = W / 2, cy = H / 2, half = Math.max(W, H) / 2;
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      var s = 1 / d.z;                                 // perspective scale
+      var fade = smooth01((d.z - Z_MIN) / 0.28) * smooth01((Z_MAX - d.z) / 0.45);
+      if (fade < 0.01) continue;
+      var x = cx + (d.x * half) * s - ptr.cx * 55 * d.par * s;
+      var y = cy + (d.y * half) * s - ptr.cy * 38 * d.par * s;
+      var rr = d.r * Math.pow(s, 0.85) * 2.6;
+      if (x < -rr || x > W + rr || y < -rr || y > H + rr) continue;
+      var al = d.a * fade * (0.85 + 0.15 * Math.sin(t * 0.0015 + d.ph));
       var g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-      g.addColorStop(0, 'rgba(255,48,64,' + al + ')');
-      g.addColorStop(0.4, 'rgba(255,42,60,' + al * 0.42 + ')');
+      g.addColorStop(0, 'rgba(255,42,60,' + al + ')');
+      g.addColorStop(0.35, 'rgba(255,42,60,' + al * 0.45 + ')');
       g.addColorStop(1, 'rgba(255,42,60,0)');
       ctx.fillStyle = g;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(1, 1 + stretch);
       ctx.beginPath();
-      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      ctx.arc(x, y, rr, 0, Math.PI * 2);
       ctx.fill();
-      if (d.layer === 2) {                       // bokeh ring on the big ones
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = 'rgba(255,120,130,' + (al * 0.55) + ')';
-        ctx.beginPath(); ctx.arc(0, 0, d.r * 0.9, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.restore();
-    }
-    // sparks thrown off by the cursor
-    for (i = 0; i < embers.length; i++) {
-      var e = embers[i];
-      var life = 1 - (t - e.born) / e.ttl;
-      if (life <= 0) continue;
-      ctx.strokeStyle = 'rgba(255,' + (120 + 100 * life) + ',' + (110 + 90 * life) + ',' + (life * 0.95) + ')';
-      ctx.lineWidth = 1.4 * life + 0.4;
-      ctx.beginPath();
-      ctx.moveTo(e.x, e.y);
-      ctx.lineTo(e.x - e.vx * 4, e.y - e.vy * 4);
-      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
-  }
-
-  var lastEmX = -9999, lastEmY = -9999;
-  function emit(t) {
-    if (ptr.x < -9000) return;
-    var dx = ptr.x - lastEmX, dy = ptr.y - lastEmY;
-    if (dx * dx + dy * dy < 400) return;
-    lastEmX = ptr.x; lastEmY = ptr.y;
-    for (var k = 0; k < 3; k++) {
-      embers.push({
-        x: ptr.x + (Math.random() - 0.5) * 8, y: ptr.y + (Math.random() - 0.5) * 8,
-        vx: (Math.random() - 0.5) * 3 - dx * 0.04, vy: -0.6 - Math.random() * 2.2 - dy * 0.04,
-        born: t, ttl: 500 + Math.random() * 600
-      });
-    }
-    if (embers.length > 90) embers.splice(0, embers.length - 90);
   }
 
   function step(t) {
     ptr.cx += (ptr.tx - ptr.cx) * 0.06;
     ptr.cy += (ptr.ty - ptr.cy) * 0.06;
     var dyS = window.scrollY - lastScrollY; lastScrollY = window.scrollY;
-    scrollV += (dyS - scrollV) * 0.18;
-    emit(t);
-    var i, d;
-    for (i = 0; i < dots.length; i++) {
-      d = dots[i];
-      d.y -= d.vy + scrollV * d.z * 0.35; d.x += d.vx;
-      var dx = d.x + d.px - ptr.x, dy = d.y + d.py - ptr.y;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 260 && dist > 0.1) {
-        var f = Math.pow(1 - dist / 260, 1.5) * 5.5 * (d.layer === 2 ? 0.4 : 1);
-        d.px += (dx / dist) * f; d.py += (dy / dist) * f;
-      }
-      d.px *= 0.955; d.py *= 0.955;
-      var m = d.r * 3;
-      if (d.y < -m) { d.y = H + m; d.x = Math.random() * W; }
-      if (d.y > H + m) { d.y = -m; d.x = Math.random() * W; }
-      if (d.x < -50) d.x = W + 50;
-      if (d.x > W + 50) d.x = -50;
-    }
-    for (i = embers.length - 1; i >= 0; i--) {
-      var em = embers[i];
-      if (t - em.born > em.ttl) { embers.splice(i, 1); continue; }
-      em.x += em.vx; em.y += em.vy; em.vy += 0.02;
+    scrollV += (dyS - scrollV) * 0.12;                // eases in and out
+    if (Math.abs(scrollV) < 0.005) scrollV = 0;
+    for (var i = 0; i < dots.length; i++) {
+      var d = dots[i];
+      // down (+) -> z shrinks -> closer to camera; up (-) -> farther away
+      var target = -scrollV * d.spd * 0.0032;
+      d.vz += (target - d.vz) * d.ease;
+      if (Math.abs(d.vz) < 0.000002 && target === 0) d.vz = 0;
+      d.z += d.vz;
+      if (d.z < Z_MIN) d.z += Z_RANGE;                // wrap, continuous field
+      else if (d.z > Z_MAX) d.z -= Z_RANGE;
     }
     draw(t);
     if (!document.hidden) requestAnimationFrame(step);
@@ -452,8 +412,10 @@
   /* Cursor cracks over the hero */
   if (!reduce && fx && window.matchMedia('(hover: hover)').matches) {
     var fctx = fx.getContext('2d');
-    var cracks = [];
-    var lastX = -999, lastY = -999, running = false;
+    // ---- slicing: a blade cut follows the cursor and fades ----
+    var cuts = [];                       // {x1,y1,x2,y2,born}
+    var lastX = null, lastY = null, running = false;
+    var LIFE = 520;
     function sizeFx() {
       var r = stage.getBoundingClientRect();
       fx.width = r.width * dpr; fx.height = r.height * dpr;
@@ -461,61 +423,53 @@
     }
     sizeFx();
     window.addEventListener('resize', sizeFx);
-    function spawn(x, y) {
-      var branches = 2 + Math.floor(Math.random() * 2);
-      for (var b = 0; b < branches; b++) {
-        var ang = Math.random() * Math.PI * 2;
-        var pts = [[x, y]];
-        var px = x, py = y;
-        var segs = 4 + Math.floor(Math.random() * 4);
-        for (var k = 0; k < segs; k++) {
-          ang += (Math.random() - 0.5) * 0.9;
-          var len = 8 + Math.random() * 16;
-          px += Math.cos(ang) * len; py += Math.sin(ang) * len;
-          pts.push([px, py]);
+    function addCut(x, y) {
+      if (lastX !== null) {
+        var dx = x - lastX, dy = y - lastY, len = Math.sqrt(dx * dx + dy * dy);
+        if (len > 3) {
+          // stretch the cut slightly ahead of the cursor for a sharper blade
+          var ex = x + dx / len * 10, ey = y + dy / len * 10;
+          cuts.push({ x1: lastX, y1: lastY, x2: ex, y2: ey, born: performance.now() });
+          if (cuts.length > 60) cuts.shift();
+          lastX = x; lastY = y;
+          if (!running) { running = true; requestAnimationFrame(drawFx); }
         }
-        cracks.push({ pts: pts, born: performance.now() });
-      }
-      if (cracks.length > 40) cracks.splice(0, cracks.length - 40);
-      if (!running) { running = true; requestAnimationFrame(drawFx); }
+      } else { lastX = x; lastY = y; }
     }
     function drawFx(now) {
       var w = fx.width / dpr, h = fx.height / dpr;
       fctx.clearRect(0, 0, w, h);
-      cracks = cracks.filter(function (c) { return now - c.born < 800; });
-      cracks.forEach(function (c) {
-        var a = 1 - (now - c.born) / 800;
-        fctx.lineJoin = 'round';
-        fctx.lineWidth = 2.4;
-        fctx.strokeStyle = 'rgba(255,42,60,' + (a * 0.55).toFixed(2) + ')';
-        fctx.beginPath();
-        c.pts.forEach(function (p, i) { if (i) fctx.lineTo(p[0], p[1]); else fctx.moveTo(p[0], p[1]); });
-        fctx.stroke();
-        fctx.lineWidth = 0.9;
-        fctx.strokeStyle = 'rgba(255,235,235,' + (a * 0.9).toFixed(2) + ')';
-        fctx.stroke();
+      cuts = cuts.filter(function (c) { return now - c.born < LIFE; });
+      fctx.lineCap = 'round';
+      fctx.globalCompositeOperation = 'lighter';
+      cuts.forEach(function (c) {
+        var a = 1 - (now - c.born) / LIFE;
+        a = a * a;
+        var nx = -(c.y2 - c.y1), ny = (c.x2 - c.x1), nl = Math.sqrt(nx * nx + ny * ny) || 1;
+        nx /= nl; ny /= nl;
+        var gap = 1.6 + (1 - a) * 3;           // the cut opens up as it fades
+        function seg(off, wd, col) {
+          fctx.lineWidth = wd; fctx.strokeStyle = col;
+          fctx.beginPath();
+          fctx.moveTo(c.x1 + nx * off, c.y1 + ny * off);
+          fctx.lineTo(c.x2 + nx * off, c.y2 + ny * off);
+          fctx.stroke();
+        }
+        seg(0, 9, 'rgba(255,42,60,' + (a * 0.22).toFixed(3) + ')');      // glow
+        seg(gap, 1.3, 'rgba(255,90,100,' + (a * 0.9).toFixed(3) + ')');   // red lips
+        seg(-gap, 1.3, 'rgba(255,90,100,' + (a * 0.9).toFixed(3) + ')');
+        seg(0, 1.6, 'rgba(255,255,255,' + (a * 0.95).toFixed(3) + ')');   // bright blade
       });
-      if (cracks.length) requestAnimationFrame(drawFx); else running = false;
+      fctx.globalCompositeOperation = 'source-over';
+      if (cuts.length) requestAnimationFrame(drawFx); else running = false;
     }
-    // sparks when the cursor touches the buttons
-    stage.querySelectorAll('.btn-glossy, .btn-ghost').forEach(function (b) {
-      var lastB = 0;
-      b.addEventListener('mousemove', function (e) {
-        var now = performance.now();
-        if (now - lastB < 140) return;
-        lastB = now;
-        var r = stage.getBoundingClientRect();
-        spawn(e.clientX - r.left, e.clientY - r.top);
-      });
-    });
-
     hero.addEventListener('mousemove', function (e) {
       var r = stage.getBoundingClientRect();
       var x = e.clientX - r.left, y = e.clientY - r.top;
       hero.style.setProperty('--mx', x + 'px');
       hero.style.setProperty('--my', y + 'px');
-      var dx = x - lastX, dy = y - lastY;
-      if (dx * dx + dy * dy > 3600) { lastX = x; lastY = y; spawn(x, y); }
+      addCut(x, y);
     });
+    hero.addEventListener('mouseleave', function () { lastX = lastY = null; });
   }
 })();
