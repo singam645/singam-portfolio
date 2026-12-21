@@ -382,3 +382,39 @@ main,.footer{position:relative;z-index:1}
     inset -1.5px -1.5px 0 rgba(0,0,0,.85),
     inset -6px -6px 10px -3px rgba(0,0,0,.6),
     inset 0 0 0 1px rgba(255,60,75,.22)}
+
+/* ===== match the reference: project cards in a glass box, category above the title ===== */
+.card{gap:0;border-radius:22px;background:var(--glass);border:1px solid var(--line);overflow:hidden;box-shadow:inset 0 0 40px rgba(225,29,46,.05)}
+.card .thumb{border-radius:0;border-width:0 0 1px 0}
+.meta{flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;gap:6px;padding:18px 20px 22px}
+.meta span{color:var(--red-text);font-size:11px;letter-spacing:2px}
+.meta strong{font-size:18px}
+
+@media (max-width:980px){ .skills{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+@media (max-width:760px){
+  /* hero: photo first, copy underneath (like the reference) */
+  .hero-photo{order:0;height:410px}
+  .hero-photo img{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);object-position:46% 0%}
+  .hero-copy{order:1;padding:0 24px 34px;margin:-96px 0 0;gap:14px}
+  .hero h1{font-size:clamp(60px,19vw,84px);letter-spacing:-3px}
+  /* stats: one row of three */
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{border-right:1px solid var(--line);border-bottom:0;padding:24px 10px 22px;gap:10px;align-items:center;text-align:center}
+  .stat:last-child{border-right:0}
+  .num{font-size:clamp(26px,8.4vw,40px);letter-spacing:-1.5px}
+  .stat p{font-size:8.5px;letter-spacing:1.2px;line-height:1.5}
+  /* skills: two compact cards per row */
+  .skill{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 16px}
+  .skill h3{font-size:15px;line-height:1.25}
+  .skill small{font-size:9.5px;letter-spacing:1.2px}
+  .level{padding:7px 12px;font-size:10px}
+  /* tools: bigger tiles */
+  .tool{padding:34px 10px 26px;gap:18px}
+  .tool b{width:68px;height:68px;font-size:26px;border-radius:16px}
+  .meta{padding:16px 18px 20px}
+}
+
+/* flying glass pieces must never widen the page on phones */
+html,body{overflow-x:clip}
+.hero-wrap{overflow-x:clip;overflow-y:visible}
