@@ -155,6 +155,17 @@
     draw(0);
   }
 
+  var sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 128;
+  (function () {
+    var sc = sprite.getContext('2d');
+    var g = sc.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,42,60,1)');
+    g.addColorStop(0.35, 'rgba(255,42,60,0.45)');
+    g.addColorStop(1, 'rgba(255,42,60,0)');
+    sc.fillStyle = g; sc.fillRect(0, 0, 128, 128);
+  })();
+
   function smooth01(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
 
   function draw(t) {
@@ -171,15 +182,10 @@
       var rr = d.r * Math.pow(s, 0.85) * 2.6;
       if (x < -rr || x > W + rr || y < -rr || y > H + rr) continue;
       var al = d.a * fade * (0.85 + 0.15 * Math.sin(t * 0.0015 + d.ph));
-      var g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-      g.addColorStop(0, 'rgba(255,42,60,' + al + ')');
-      g.addColorStop(0.35, 'rgba(255,42,60,' + al * 0.45 + ')');
-      g.addColorStop(1, 'rgba(255,42,60,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, rr, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = al > 1 ? 1 : al;
+      ctx.drawImage(sprite, x - rr, y - rr, rr * 2, rr * 2);
     }
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -336,19 +342,33 @@
       shatter.appendChild(wrap);
       pieces.push({ el: wrap, inner: inner, tx: d.tx * k, ty: d.ty * k, tz: d.tz, rx: d.rx, ry: d.ry, rz: d.rz, delay: d.delay, ang: d.ang });
     });
-    update();
+    lastP = -1; pTarget = pDisp = clamp(window.scrollY / (heroH * 0.95), 0, 1); apply(pDisp);
   }
 
-  var lastP = -1;
-  function update() {
+  var lastP = -1, pDisp = 0, pTarget = 0, driving = false;
+  function update() {                       // called on scroll / rebuild: set the target
     if (!pieces.length) return;
-    var p = clamp(window.scrollY / (heroH * 0.95), 0, 1);
+    pTarget = clamp(window.scrollY / (heroH * 0.95), 0, 1);
+    if (!driving) { driving = true; requestAnimationFrame(drive); }
+  }
+  var lastDrive = 0;
+  function drive(now) {                     // eases the pieces toward the scroll, always lands exactly
+    var dt = lastDrive ? Math.min(now - lastDrive, 64) : 16; lastDrive = now;
+    pDisp += (pTarget - pDisp) * (1 - Math.exp(-dt / 55));
+    if (Math.abs(pTarget - pDisp) < 0.004) pDisp = pTarget;
+    apply(pDisp);
+    if (pDisp !== pTarget) requestAnimationFrame(drive); else { driving = false; lastDrive = 0; }
+  }
+  function apply(p) {
     if (p === lastP) return;
     lastP = p;
     var broken = p > 0.003;
     stage.classList.toggle('broken', broken);
     shatter.classList.toggle('on', broken);
-    if (!broken) return;
+    if (!broken) {                          // fully reassembled: reset every piece
+      for (var j = 0; j < pieces.length; j++) { pieces[j].el.style.transform = ''; pieces[j].el.style.opacity = ''; }
+      return;
+    }
     shatter.style.setProperty('--edge', Math.min(p * 25, 1).toFixed(3));
     shatter.style.setProperty('--sheen', clamp(p * 4, 0, 0.9).toFixed(3));
     for (var i = 0; i < pieces.length; i++) {
@@ -364,12 +384,7 @@
 
   if (hero && (reduce || !shatter)) buildGlass();
   if (!reduce && stage && hero && shatter) {
-    var ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () { ticking = false; update(); });
-    }, { passive: true });
+    window.addEventListener('scroll', update, { passive: true });
     var st;
     window.addEventListener('resize', function () {
       clearTimeout(st);
