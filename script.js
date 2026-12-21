@@ -121,30 +121,28 @@
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', function () { ptr.x = ptr.y = -9999; ptr.tx = ptr.ty = 0; });
 
-  /* ---------- Red particle glow background (reacts to the cursor) ---------- */
+  /* ---------- Red particle glow background (reacts to cursor + scroll) ---------- */
   var canvas = document.getElementById('particles');
   var ctx = canvas.getContext('2d');
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0, dots = [];
+  var W = 0, H = 0, dots = [], embers = [];
+  var scrollV = 0, lastScrollY = window.scrollY;
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(34, Math.min(80, Math.round(W / 20)));
+    var base = Math.max(40, Math.min(90, Math.round(W / 18)));
     dots = [];
-    for (var i = 0; i < count; i++) {
-      var z = 0.3 + Math.random() * 1.1;           // depth: bigger z = closer to the viewer
+    for (var i = 0; i < base; i++) {
+      var layer = i % 6 === 0 ? 2 : (i % 3 === 0 ? 1 : 0); // 0 far, 1 mid, 2 near bokeh
+      var z = layer === 2 ? 1.5 + Math.random() * 0.6 : (layer === 1 ? 0.9 + Math.random() * 0.4 : 0.35 + Math.random() * 0.4);
+      var r = layer === 2 ? 18 + Math.random() * 26 : (layer === 1 ? 4 + Math.random() * 8 : 1.2 + Math.random() * 2.6);
       dots.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        z: z,
-        r: (1.2 + Math.pow(Math.random(), 3) * 15) * (0.6 + z * 0.5),
-        vy: (0.06 + Math.random() * 0.3) * z,
-        vx: (Math.random() - 0.5) * 0.14,
-        px: 0, py: 0,                               // push from the cursor
-        ph: Math.random() * 6.28,
-        a: 0.25 + Math.random() * 0.6
+        x: Math.random() * W, y: Math.random() * H, z: z, layer: layer, r: r,
+        vy: (0.05 + Math.random() * 0.28) * z, vx: (Math.random() - 0.5) * 0.18,
+        px: 0, py: 0, ph: Math.random() * 6.28,
+        a: layer === 2 ? 0.22 + Math.random() * 0.2 : 0.3 + Math.random() * 0.6
       });
     }
     draw(0);
@@ -153,44 +151,93 @@
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i];
-      var x = d.x + d.px - ptr.cx * 26 * d.z;
-      var y = d.y + d.py - ptr.cy * 18 * d.z;
+    var i, d;
+    for (i = 0; i < dots.length; i++) {
+      d = dots[i];
+      var x = d.x + d.px - ptr.cx * 46 * d.z;
+      var y = d.y + d.py - ptr.cy * 32 * d.z;
       var dx = x - ptr.x, dy = y - ptr.y;
-      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 220);
-      var tw = 0.82 + 0.18 * Math.sin(t * 0.0016 + d.ph);
-      var al = Math.min(1, d.a * tw + near * 0.55);
-      var rr = d.r * (1 + near * 0.6) * 2.6;
+      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 260);
+      var tw = 0.8 + 0.2 * Math.sin(t * 0.0017 + d.ph);
+      var al = Math.min(1, d.a * tw + near * 0.6);
+      var rr = d.r * (1 + near * 0.7) * (d.layer === 2 ? 1.6 : 2.6);
+      var stretch = Math.min(Math.abs(scrollV) * d.z * 0.05, 1.6);
       var g = ctx.createRadialGradient(x, y, 0, x, y, rr);
-      g.addColorStop(0, 'rgba(255,42,60,' + al + ')');
-      g.addColorStop(0.35, 'rgba(255,42,60,' + al * 0.45 + ')');
+      g.addColorStop(0, 'rgba(255,48,64,' + al + ')');
+      g.addColorStop(0.4, 'rgba(255,42,60,' + al * 0.42 + ')');
       g.addColorStop(1, 'rgba(255,42,60,0)');
       ctx.fillStyle = g;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, 1 + stretch);
       ctx.beginPath();
-      ctx.arc(x, y, rr, 0, Math.PI * 2);
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
       ctx.fill();
+      if (d.layer === 2) {                       // bokeh ring on the big ones
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(255,120,130,' + (al * 0.55) + ')';
+        ctx.beginPath(); ctx.arc(0, 0, d.r * 0.9, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // sparks thrown off by the cursor
+    for (i = 0; i < embers.length; i++) {
+      var e = embers[i];
+      var life = 1 - (t - e.born) / e.ttl;
+      if (life <= 0) continue;
+      ctx.strokeStyle = 'rgba(255,' + (120 + 100 * life) + ',' + (110 + 90 * life) + ',' + (life * 0.95) + ')';
+      ctx.lineWidth = 1.4 * life + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(e.x - e.vx * 4, e.y - e.vy * 4);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  var lastEmX = -9999, lastEmY = -9999;
+  function emit(t) {
+    if (ptr.x < -9000) return;
+    var dx = ptr.x - lastEmX, dy = ptr.y - lastEmY;
+    if (dx * dx + dy * dy < 400) return;
+    lastEmX = ptr.x; lastEmY = ptr.y;
+    for (var k = 0; k < 3; k++) {
+      embers.push({
+        x: ptr.x + (Math.random() - 0.5) * 8, y: ptr.y + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 3 - dx * 0.04, vy: -0.6 - Math.random() * 2.2 - dy * 0.04,
+        born: t, ttl: 500 + Math.random() * 600
+      });
+    }
+    if (embers.length > 90) embers.splice(0, embers.length - 90);
   }
 
   function step(t) {
     ptr.cx += (ptr.tx - ptr.cx) * 0.06;
     ptr.cy += (ptr.ty - ptr.cy) * 0.06;
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i];
-      d.y -= d.vy; d.x += d.vx;
-      // gentle push away from the cursor, then spring back
+    var dyS = window.scrollY - lastScrollY; lastScrollY = window.scrollY;
+    scrollV += (dyS - scrollV) * 0.18;
+    emit(t);
+    var i, d;
+    for (i = 0; i < dots.length; i++) {
+      d = dots[i];
+      d.y -= d.vy + scrollV * d.z * 0.35; d.x += d.vx;
       var dx = d.x + d.px - ptr.x, dy = d.y + d.py - ptr.y;
       var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 170 && dist > 0.1) {
-        var f = (1 - dist / 170) * 2.2;
+      if (dist < 260 && dist > 0.1) {
+        var f = Math.pow(1 - dist / 260, 1.5) * 5.5 * (d.layer === 2 ? 0.4 : 1);
         d.px += (dx / dist) * f; d.py += (dy / dist) * f;
       }
-      d.px *= 0.96; d.py *= 0.96;
-      if (d.y < -d.r * 3) { d.y = H + d.r * 3; d.x = Math.random() * W; }
+      d.px *= 0.955; d.py *= 0.955;
+      var m = d.r * 3;
+      if (d.y < -m) { d.y = H + m; d.x = Math.random() * W; }
+      if (d.y > H + m) { d.y = -m; d.x = Math.random() * W; }
       if (d.x < -50) d.x = W + 50;
       if (d.x > W + 50) d.x = -50;
+    }
+    for (i = embers.length - 1; i >= 0; i--) {
+      var em = embers[i];
+      if (t - em.born > em.ttl) { embers.splice(i, 1); continue; }
+      em.x += em.vx; em.y += em.vy; em.vy += 0.02;
     }
     draw(t);
     if (!document.hidden) requestAnimationFrame(step);
@@ -201,7 +248,80 @@
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
   if (!reduce) {
     requestAnimationFrame(step);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) requestAnimationFrame(step); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastScrollY = window.scrollY; requestAnimationFrame(step); } });
+  }
+
+  /* ---------- Glass pieces: shared geometry, bevel + hover lighting ---------- */
+  var GV = {
+    1: [0, 0], 2: [0.46, 0], 3: [0.78, 0], 4: [1, 0], 5: [1, 0.66], 6: [1, 1],
+    7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
+  };
+  var GP = [[1, 2, 10, 9], [2, 3, 11, 10], [3, 4, 5, 11], [9, 10, 12, 7, 8], [10, 11, 5, 6, 7, 12]];
+  var glassPolys = [];
+  var lit = [0, 0, 0, 0, 0], lpx = [0, 0, 0, 0, 0], lpy = [0, 0, 0, 0, 0];
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function polyStr(pts) { return 'polygon(' + pts.map(function (q) { return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join(',') + ')'; }
+  function svgEl(name, attrs) {
+    var el = document.createElementNS(SVGNS, name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function buildGlass() {
+    var hero = document.getElementById('hero');
+    if (!hero) return;
+    var old = hero.querySelector('.glass-layer');
+    if (old) old.remove();
+    var w = hero.offsetWidth, h = hero.offsetHeight;
+    var layer = document.createElement('div');
+    layer.className = 'glass-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'class': 'glass-bevel' });
+    var defs = svgEl('defs', {});
+    svg.appendChild(defs);
+    glassPolys = [];
+    GP.forEach(function (ids, i) {
+      var pts = ids.map(function (id) { return [GV[id][0] * w, GV[id][1] * h]; });
+      glassPolys.push(pts);
+      var f = document.createElement('div');
+      f.className = 'facet f' + (i + 1);
+      f.style.clipPath = polyStr(pts);
+      layer.appendChild(f);
+      var cp = svgEl('clipPath', { id: 'gp' + (i + 1) });
+      cp.appendChild(svgEl('polygon', { points: pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') }));
+      defs.appendChild(cp);
+      var g = svgEl('g', { 'class': 'bev bev' + (i + 1), 'clip-path': 'url(#gp' + (i + 1) + ')' });
+      var cx = 0, cy = 0;
+      pts.forEach(function (q) { cx += q[0]; cy += q[1]; });
+      cx /= pts.length; cy /= pts.length;
+      for (var j = 0; j < pts.length; j++) {
+        var a = pts[j], b = pts[(j + 1) % pts.length];
+        var onBorder = (a[0] < 0.5 && b[0] < 0.5) || (a[0] > w - 0.5 && b[0] > w - 0.5) || (a[1] < 0.5 && b[1] < 0.5) || (a[1] > h - 0.5 && b[1] > h - 0.5);
+        if (onBorder) continue;
+        var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nx = dy / len, ny = -dx / len;
+        var mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy;
+        if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+        var l = nx * -0.55 + ny * -0.83;
+        var cls = l > 0.2 ? 'light' : (l < -0.2 ? 'dark' : 'mid');
+        var at = { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1) };
+        g.appendChild(svgEl('line', { x1: at.x1, y1: at.y1, x2: at.x2, y2: at.y2, 'class': 'band ' + cls }));
+        g.appendChild(svgEl('line', { x1: at.x1, y1: at.y1, x2: at.x2, y2: at.y2, 'class': 'edge ' + cls }));
+      }
+      svg.appendChild(g);
+    });
+    layer.appendChild(svg);
+    hero.appendChild(layer);
+  }
+
+  function inPoly(pts, x, y) {
+    var inside = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
   }
 
   /* ---------- Glass shatter on scroll + cursor cracks ---------- */
@@ -224,11 +344,8 @@
     heroW = hero.offsetWidth; heroH = hero.offsetHeight;
     var small = window.innerWidth < 760;
     var k = small ? 0.55 : 1;
-    // Five big glass slabs. Points are fractions of the hero box.
-    var V = {
-      1: [0, 0], 2: [0.46, 0], 3: [0.78, 0], 4: [1, 0], 5: [1, 0.66], 6: [1, 1],
-      7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
-    };
+    buildGlass();
+    var V = GV;
     var defs = [
       { v: [1, 2, 10, 9],         tx: -170, ty: -90,  tz: 150, rx: 16,  ry: -30, rz: -7, delay: 0.00, ang: 120 },
       { v: [2, 3, 11, 10],        tx: 10,   ty: -150, tz: 280, rx: 24,  ry: 12,  rz: 5,  delay: 0.04, ang: 160 },
@@ -285,6 +402,7 @@
     }
   }
 
+  if (hero && (reduce || !shatter)) buildGlass();
   if (!reduce && stage && hero && shatter) {
     var ticking = false;
     window.addEventListener('scroll', function () {
@@ -313,12 +431,20 @@
     stage.style.setProperty('--ry', (tcx * 5.2 * k).toFixed(3) + 'deg');
     stage.style.setProperty('--px', (tcx * k).toFixed(3));
     stage.style.setProperty('--py', (tcy * k).toFixed(3));
-    // lit glass pane brightens as the cursor nears the visor side of the hero
-    var r = stage.getBoundingClientRect();
-    var hx = (ptr.x - r.left) / (r.width || 1), hy = (ptr.y - r.top) / (r.height || 1);
-    var dd = Math.sqrt(Math.pow(hx - 0.42, 2) + Math.pow(hy - 0.3, 2));
-    var lit = ptr.x < -9000 ? 0.18 : clamp(0.9 - dd * 1.3, 0.12, 0.9);
-    stage.style.setProperty('--pane', lit.toFixed(3));
+    // light up the glass piece under the cursor
+    var hr = hero.getBoundingClientRect();
+    var hx = (ptr.x - hr.left) * (heroW / (hr.width || 1));
+    var hy = (ptr.y - hr.top) * (heroH / (hr.height || 1));
+    for (var gi = 0; gi < glassPolys.length; gi++) {
+      var inside = ptr.x > -9000 && k > 0.2 && inPoly(glassPolys[gi], hx, hy);
+      lit[gi] += ((inside ? 1 : 0) - lit[gi]) * 0.14;
+      if (inside) { lpx[gi] += (hx - lpx[gi]) * 0.35; lpy[gi] += (hy - lpy[gi]) * 0.35; }
+      if (lit[gi] < 0.002) lit[gi] = 0;
+      var n = gi + 1;
+      stage.style.setProperty('--lit' + n, lit[gi].toFixed(3));
+      stage.style.setProperty('--lx' + n, lpx[gi].toFixed(0) + 'px');
+      stage.style.setProperty('--ly' + n, lpy[gi].toFixed(0) + 'px');
+    }
     requestAnimationFrame(tiltLoop);
   }
   if (tiltOn) requestAnimationFrame(tiltLoop);

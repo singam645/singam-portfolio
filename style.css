@@ -337,3 +337,38 @@ main,.footer{position:relative;z-index:1}
 .btn-ghost{transition:background .2s,border-color .2s,transform .25s}
 @media (hover:none){.hero-stage{transform:none}}
 @media (prefers-reduced-motion:reduce){.hero-stage{transform:none}.hero-photo,.hero-copy,.shard-a,.shard-b{transform:none}}
+
+/* glass pieces: bevel edges + hover lighting */
+.glass-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.glass-bevel{position:absolute;left:0;top:0;overflow:visible}
+.facet{position:absolute;inset:0;--l:0;--x:50%;--y:50%;
+  background:
+    radial-gradient(circle at var(--x) var(--y),rgba(255,255,255,calc(var(--l) * .5)) 0,rgba(255,150,160,calc(var(--l) * .22)) 26%,rgba(255,255,255,0) 62%),
+    linear-gradient(125deg,rgba(255,255,255,calc(.035 + var(--l) * .2)),rgba(255,255,255,calc(var(--l) * .03)) 65%,rgba(0,0,0,0) 100%)}
+.f1{--l:var(--lit1,0);--x:var(--lx1,40%);--y:var(--ly1,30%)}
+.f2{--l:var(--lit2,0);--x:var(--lx2,50%);--y:var(--ly2,30%)}
+.f3{--l:var(--lit3,0);--x:var(--lx3,60%);--y:var(--ly3,30%)}
+.f4{--l:var(--lit4,0);--x:var(--lx4,30%);--y:var(--ly4,70%)}
+.f5{--l:var(--lit5,0);--x:var(--lx5,70%);--y:var(--ly5,70%)}
+.bev line{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bev .band.light{stroke:rgba(255,255,255,.2);stroke-width:7px}
+.bev .band.dark{stroke:rgba(0,0,0,.4);stroke-width:7px}
+.bev .band.mid{stroke:rgba(255,255,255,.07);stroke-width:5px}
+.bev .edge.light{stroke:rgba(255,255,255,.78);stroke-width:1.3px}
+.bev .edge.dark{stroke:rgba(0,0,0,.7);stroke-width:1.3px}
+.bev .edge.mid{stroke:rgba(255,255,255,.35);stroke-width:1px}
+.bev1{opacity:calc(.55 + var(--lit1,0) * .45)}
+.bev2{opacity:calc(.55 + var(--lit2,0) * .45)}
+.bev3{opacity:calc(.55 + var(--lit3,0) * .45)}
+.bev4{opacity:calc(.55 + var(--lit4,0) * .45)}
+.bev5{opacity:calc(.55 + var(--lit5,0) * .45)}
+.bev1 .band.light{stroke:rgba(255,255,255,calc(.2 + var(--lit1,0) * .4));stroke-width:calc(7px + var(--lit1,0) * 6px)}
+.bev2 .band.light{stroke:rgba(255,255,255,calc(.2 + var(--lit2,0) * .4));stroke-width:calc(7px + var(--lit2,0) * 6px)}
+.bev3 .band.light{stroke:rgba(255,255,255,calc(.2 + var(--lit3,0) * .4));stroke-width:calc(7px + var(--lit3,0) * 6px)}
+.bev4 .band.light{stroke:rgba(255,255,255,calc(.2 + var(--lit4,0) * .4));stroke-width:calc(7px + var(--lit4,0) * 6px)}
+.bev5 .band.light{stroke:rgba(255,255,255,calc(.2 + var(--lit5,0) * .4));stroke-width:calc(7px + var(--lit5,0) * 6px)}
+.bev1 .band.dark{stroke-width:calc(7px + var(--lit1,0) * 5px)}
+.bev2 .band.dark{stroke-width:calc(7px + var(--lit2,0) * 5px)}
+.bev3 .band.dark{stroke-width:calc(7px + var(--lit3,0) * 5px)}
+.bev4 .band.dark{stroke-width:calc(7px + var(--lit4,0) * 5px)}
+.bev5 .band.dark{stroke-width:calc(7px + var(--lit5,0) * 5px)}
