@@ -188,44 +188,32 @@
   function buildShatter() {
     shatter.innerHTML = '';
     pieces = [];
-    seed = 11;
     heroW = hero.offsetWidth; heroH = hero.offsetHeight;
     var small = window.innerWidth < 760;
-    var cols = small ? 3 : 5, rows = small ? 4 : 3;
-    var pts = [];
-    for (var r = 0; r <= rows; r++) {
-      pts[r] = [];
-      for (var c = 0; c <= cols; c++) {
-        var x = c / cols, y = r / rows;
-        var jx = (c > 0 && c < cols) ? (rnd() - 0.5) * 0.7 / cols : 0;
-        var jy = (r > 0 && r < rows) ? (rnd() - 0.5) * 0.7 / rows : 0;
-        if (c === 0 || c === cols) jy = (r > 0 && r < rows) ? (rnd() - 0.5) * 0.5 / rows : 0;
-        if (r === 0 || r === rows) jx = (c > 0 && c < cols) ? (rnd() - 0.5) * 0.5 / cols : 0;
-        pts[r][c] = [x + jx, y + jy];
-      }
-    }
-    var tris = [];
-    for (var rr = 0; rr < rows; rr++) {
-      for (var cc = 0; cc < cols; cc++) {
-        var a = pts[rr][cc], b = pts[rr][cc + 1], d = pts[rr + 1][cc], e = pts[rr + 1][cc + 1];
-        if ((rr + cc) % 2 === 0) { tris.push([a, b, e]); tris.push([a, e, d]); }
-        else { tris.push([a, b, d]); tris.push([b, e, d]); }
-      }
-    }
-    var impact = [0.66, 0.36];
-    tris.forEach(function (t) {
-      var cx = (t[0][0] + t[1][0] + t[2][0]) / 3;
-      var cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
-      var dx = cx - impact[0], dy = cy - impact[1];
-      var dist = Math.sqrt(dx * dx + dy * dy) || 0.01;
-      var nx = dx / dist, ny = dy / dist;
-      var power = 0.6 + rnd() * 0.8;
+    var k = small ? 0.55 : 1;
+    // Five big glass slabs. Points are fractions of the hero box.
+    var V = {
+      1: [0, 0], 2: [0.46, 0], 3: [0.78, 0], 4: [1, 0], 5: [1, 0.66], 6: [1, 1],
+      7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
+    };
+    var defs = [
+      { v: [1, 2, 10, 9],         tx: -170, ty: -90,  tz: 150, rx: 16,  ry: -30, rz: -7, delay: 0.00, ang: 120 },
+      { v: [2, 3, 11, 10],        tx: 10,   ty: -150, tz: 280, rx: 24,  ry: 12,  rz: 5,  delay: 0.04, ang: 160 },
+      { v: [3, 4, 5, 11],         tx: 210,  ty: -70,  tz: 130, rx: 14,  ry: 34,  rz: 9,  delay: 0.08, ang: 200 },
+      { v: [9, 10, 12, 7, 8],     tx: -130, ty: 170,  tz: -90, rx: -22, ry: -22, rz: 6,  delay: 0.06, ang: 70 },
+      { v: [10, 11, 5, 6, 7, 12], tx: 160,  ty: 190,  tz: -60, rx: -16, ry: 26,  rz: -6, delay: 0.10, ang: 300 }
+    ];
+    defs.forEach(function (d) {
+      var poly = d.v.map(function (i) { return V[i]; });
+      var cx = 0, cy = 0;
+      poly.forEach(function (pt) { cx += pt[0]; cy += pt[1]; });
+      cx /= poly.length; cy /= poly.length;
       var wrap = document.createElement('div');
       wrap.className = 'piece';
       var inner = document.createElement('div');
       inner.className = 'piece-in';
-      inner.style.setProperty('--ang', Math.round(rnd() * 360) + 'deg');
-      inner.style.clipPath = 'polygon(' + t.map(function (p) { return (p[0] * 100).toFixed(2) + '% ' + (p[1] * 100).toFixed(2) + '%'; }).join(',') + ')';
+      inner.style.setProperty('--ang', d.ang + 'deg');
+      inner.style.clipPath = 'polygon(' + poly.map(function (pt) { return (pt[0] * 100).toFixed(2) + '% ' + (pt[1] * 100).toFixed(2) + '%'; }).join(',') + ')';
       var clone = hero.cloneNode(true);
       clone.removeAttribute('id');
       clone.style.width = heroW + 'px';
@@ -236,16 +224,7 @@
       wrap.appendChild(inner);
       wrap.style.transformOrigin = (cx * 100).toFixed(1) + '% ' + (cy * 100).toFixed(1) + '%';
       shatter.appendChild(wrap);
-      pieces.push({
-        el: wrap,
-        tx: nx * (160 + 520 * power) * (small ? 0.5 : 1),
-        ty: ny * (80 + 260 * power) + (260 + rnd() * 520) * (small ? 0.6 : 1),
-        tz: (rnd() - 0.35) * 520,
-        rx: (rnd() - 0.5) * 80,
-        ry: (rnd() - 0.5) * 80,
-        rz: (rnd() - 0.5) * 70,
-        delay: 0.02 + dist * 0.22
-      });
+      pieces.push({ el: wrap, inner: inner, tx: d.tx * k, ty: d.ty * k, tz: d.tz, rx: d.rx, ry: d.ry, rz: d.rz, delay: d.delay, ang: d.ang });
     });
     update();
   }
@@ -265,9 +244,10 @@
     for (var i = 0; i < pieces.length; i++) {
       var pc = pieces[i];
       var t = smooth((p - pc.delay) / (1 - pc.delay));
-      var e = t * t;
-      var op = 1 - smooth((t - 0.45) / 0.55);
+      var e = Math.pow(t, 1.35);
+      var op = 1 - smooth((t - 0.5) / 0.5);
       pc.el.style.opacity = op.toFixed(3);
+      pc.inner.style.setProperty('--ang', (pc.ang + pc.ry * e * 3).toFixed(0) + 'deg');
       pc.el.style.transform = 'translate3d(' + (pc.tx * e).toFixed(1) + 'px,' + (pc.ty * e).toFixed(1) + 'px,' + (pc.tz * e).toFixed(1) + 'px) rotateX(' + (pc.rx * e).toFixed(1) + 'deg) rotateY(' + (pc.ry * e).toFixed(1) + 'deg) rotateZ(' + (pc.rz * e).toFixed(1) + 'deg)';
     }
   }
