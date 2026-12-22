@@ -427,3 +427,8 @@ html,body{overflow-x:clip}
   .bev .band.dark{stroke-width:11px}
   .bev .edge.light,.bev .edge.dark{stroke-width:1.6px}
 }
+
+/* phones: keep the flying pieces cheap */
+.shatter.lite .piece{filter:none}
+.shatter.lite .piece-in::after{display:none}
+.piece-in .hero{right:auto;bottom:auto}

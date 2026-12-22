@@ -134,7 +134,8 @@
      When scrolling stops the motion eases out and the particles hold still. */
   var canvas = document.getElementById('particles');
   var ctx = canvas.getContext('2d');
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var phone = window.matchMedia('(max-width:760px)').matches;
+  var dpr = phone ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0, dots = [];
   var Z_MIN = 0.4, Z_MAX = 1.9, Z_RANGE = Z_MAX - Z_MIN;
   var scrollV = 0, lastScrollY = window.scrollY;
@@ -143,7 +144,7 @@
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.max(160, Math.min(380, Math.round(W / 4.5)));
+    var count = phone ? 130 : Math.max(160, Math.min(380, Math.round(W / 4.5)));
     dots = [];
     for (var i = 0; i < count; i++) {
       dots.push({
@@ -323,6 +324,7 @@
     heroW = hero.offsetWidth; heroH = hero.offsetHeight;
     var small = window.innerWidth < 760;
     var k = small ? 0.55 : 1;
+    shatter.classList.toggle('lite', small);
     buildGlass();
     var V = GVp || GV;
     var defs = [
@@ -334,24 +336,33 @@
     ];
     defs.forEach(function (d) {
       var poly = d.v.map(function (i) { return V[i]; });
+      // each piece only occupies its own bounding box (much less GPU memory on phones)
+      var pp = poly.map(function (pt) { return [pt[0] * heroW, pt[1] * heroH]; });
+      var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+      pp.forEach(function (q) { minx = Math.min(minx, q[0]); miny = Math.min(miny, q[1]); maxx = Math.max(maxx, q[0]); maxy = Math.max(maxy, q[1]); });
+      minx = Math.floor(minx); miny = Math.floor(miny); maxx = Math.ceil(maxx); maxy = Math.ceil(maxy);
       var cx = 0, cy = 0;
-      poly.forEach(function (pt) { cx += pt[0]; cy += pt[1]; });
-      cx /= poly.length; cy /= poly.length;
+      pp.forEach(function (q) { cx += q[0] - minx; cy += q[1] - miny; });
+      cx /= pp.length; cy /= pp.length;
       var wrap = document.createElement('div');
       wrap.className = 'piece';
+      wrap.style.cssText = 'left:' + minx + 'px;top:' + miny + 'px;width:' + (maxx - minx) + 'px;height:' + (maxy - miny) + 'px;inset:auto;left:' + minx + 'px;top:' + miny + 'px';
       var inner = document.createElement('div');
       inner.className = 'piece-in';
       inner.style.setProperty('--ang', d.ang + 'deg');
-      inner.style.clipPath = 'polygon(' + poly.map(function (pt) { return (pt[0] * 100).toFixed(2) + '% ' + (pt[1] * 100).toFixed(2) + '%'; }).join(',') + ')';
+      inner.style.clipPath = 'polygon(' + pp.map(function (q) { return (q[0] - minx).toFixed(1) + 'px ' + (q[1] - miny).toFixed(1) + 'px'; }).join(',') + ')';
       var clone = hero.cloneNode(true);
       clone.removeAttribute('id');
       clone.style.width = heroW + 'px';
       clone.style.height = heroH + 'px';
+      clone.style.left = (-minx) + 'px';
+      clone.style.top = (-miny) + 'px';
+      if (small) { var gl = clone.querySelector('.glass-layer'); if (gl) gl.remove(); }
       clone.querySelectorAll('a,button').forEach(function (el) { el.removeAttribute('href'); el.tabIndex = -1; });
       clone.querySelectorAll('img').forEach(function (im) { im.removeAttribute('fetchpriority'); im.alt = ''; });
       inner.appendChild(clone);
       wrap.appendChild(inner);
-      wrap.style.transformOrigin = (cx * 100).toFixed(1) + '% ' + (cy * 100).toFixed(1) + '%';
+      wrap.style.transformOrigin = cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px';
       shatter.appendChild(wrap);
       pieces.push({ el: wrap, inner: inner, tx: d.tx * k, ty: d.ty * k, tz: d.tz, rx: d.rx, ry: d.ry, rz: d.rz, delay: d.delay, ang: d.ang });
     });
@@ -410,15 +421,17 @@
   /* Hero 3D tilt that follows the cursor */
   var tiltOn = !reduce && stage && window.matchMedia('(hover: hover)').matches;
   var tcx = 0, tcy = 0;
+  var _vc = {};
+  function setv(n, v) { if (_vc[n] !== v) { _vc[n] = v; stage.style.setProperty(n, v); } }
   function tiltLoop() {
     var p = clamp(window.scrollY / (heroH * 0.95 || 600), 0, 1);
     var k = 1 - clamp(p * 7, 0, 1);
     tcx += (ptr.tx - tcx) * 0.07;
     tcy += (ptr.ty - tcy) * 0.07;
-    stage.style.setProperty('--rx', (-tcy * 3.4 * k).toFixed(3) + 'deg');
-    stage.style.setProperty('--ry', (tcx * 5.2 * k).toFixed(3) + 'deg');
-    stage.style.setProperty('--px', (tcx * k).toFixed(3));
-    stage.style.setProperty('--py', (tcy * k).toFixed(3));
+    setv('--rx', (-tcy * 3.4 * k).toFixed(3) + 'deg');
+    setv('--ry', (tcx * 5.2 * k).toFixed(3) + 'deg');
+    setv('--px', (tcx * k).toFixed(3));
+    setv('--py', (tcy * k).toFixed(3));
     // light up the glass piece under the cursor
     var hr = hero.getBoundingClientRect();
     var hx = (ptr.x - hr.left) * (heroW / (hr.width || 1));
@@ -429,9 +442,9 @@
       if (inside) { lpx[gi] += (hx - lpx[gi]) * 0.35; lpy[gi] += (hy - lpy[gi]) * 0.35; }
       if (lit[gi] < 0.002) lit[gi] = 0;
       var n = gi + 1;
-      stage.style.setProperty('--lit' + n, lit[gi].toFixed(3));
-      stage.style.setProperty('--lx' + n, lpx[gi].toFixed(0) + 'px');
-      stage.style.setProperty('--ly' + n, lpy[gi].toFixed(0) + 'px');
+      setv('--lit' + n, lit[gi].toFixed(3));
+      setv('--lx' + n, lpx[gi].toFixed(0) + 'px');
+      setv('--ly' + n, lpy[gi].toFixed(0) + 'px');
     }
     requestAnimationFrame(tiltLoop);
   }
