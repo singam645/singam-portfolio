@@ -230,7 +230,7 @@
     7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
   };
   var GP = [[1, 2, 10, 9], [2, 3, 11, 10], [3, 4, 5, 11], [9, 10, 12, 7, 8], [10, 11, 5, 6, 7, 12]];
-  var glassPolys = [], GVp = null;
+  var glassPolys = [], GVp = null, photoMode = false, breakH = 600;
   var lit = [0, 0, 0, 0, 0], lpx = [0, 0, 0, 0, 0], lpy = [0, 0, 0, 0, 0];
   var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -249,6 +249,7 @@
     var w = hero.offsetWidth, H = hero.offsetHeight, h = H;
     var ph = hero.querySelector('.hero-photo');
     var photoOnly = window.innerWidth <= 760 && ph && ph.offsetHeight && ph.offsetHeight < H - 40;
+    photoMode = !!photoOnly;
     if (photoOnly) h = ph.offsetHeight;          // phone: glass lives on the photo card only
     var frac = h / H;
     GVp = {};
@@ -326,7 +327,10 @@
     var k = small ? 0.55 : 1;
     shatter.classList.toggle('lite', small);
     buildGlass();
-    var V = GVp || GV;
+    var V = photoMode ? GV : (GVp || GV);
+    var geomH = photoMode ? hero.querySelector('.hero-photo').offsetHeight : heroH;
+    breakH = geomH;
+    stage.classList.toggle('photo-break', photoMode);
     var defs = [
       { v: [1, 2, 10, 9],         tx: -170, ty: -90,  tz: 150, rx: 16,  ry: -30, rz: -7, delay: 0.00, ang: 120 },
       { v: [2, 3, 11, 10],        tx: 10,   ty: -150, tz: 280, rx: 24,  ry: 12,  rz: 5,  delay: 0.04, ang: 160 },
@@ -337,7 +341,7 @@
     defs.forEach(function (d) {
       var poly = d.v.map(function (i) { return V[i]; });
       // each piece only occupies its own bounding box (much less GPU memory on phones)
-      var pp = poly.map(function (pt) { return [pt[0] * heroW, pt[1] * heroH]; });
+      var pp = poly.map(function (pt) { return [pt[0] * heroW, pt[1] * geomH]; });
       var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
       pp.forEach(function (q) { minx = Math.min(minx, q[0]); miny = Math.min(miny, q[1]); maxx = Math.max(maxx, q[0]); maxy = Math.max(maxy, q[1]); });
       minx = Math.floor(minx); miny = Math.floor(miny); maxx = Math.ceil(maxx); maxy = Math.ceil(maxy);
@@ -354,7 +358,8 @@
       var clone = hero.cloneNode(true);
       clone.removeAttribute('id');
       clone.style.width = heroW + 'px';
-      clone.style.height = heroH + 'px';
+      clone.style.height = geomH + 'px';
+      if (photoMode) { var hc = clone.querySelector('.hero-copy'); if (hc) hc.remove(); }
       clone.style.left = (-minx) + 'px';
       clone.style.top = (-miny) + 'px';
       if (small) { var gl = clone.querySelector('.glass-layer'); if (gl) gl.remove(); }
@@ -366,13 +371,13 @@
       shatter.appendChild(wrap);
       pieces.push({ el: wrap, inner: inner, tx: d.tx * k, ty: d.ty * k, tz: d.tz, rx: d.rx, ry: d.ry, rz: d.rz, delay: d.delay, ang: d.ang });
     });
-    lastP = -1; pTarget = pDisp = clamp(window.scrollY / (heroH * 0.95), 0, 1); apply(pDisp);
+    lastP = -1; pTarget = pDisp = clamp(window.scrollY / (photoMode ? breakH : heroH * 0.95), 0, 1); apply(pDisp);
   }
 
   var lastP = -1, pDisp = 0, pTarget = 0, driving = false;
   function update() {                       // called on scroll / rebuild: set the target
     if (!pieces.length) return;
-    pTarget = clamp(window.scrollY / (heroH * 0.95), 0, 1);
+    pTarget = clamp(window.scrollY / (photoMode ? breakH : heroH * 0.95), 0, 1);
     if (!driving) { driving = true; requestAnimationFrame(drive); }
   }
   var lastDrive = 0;

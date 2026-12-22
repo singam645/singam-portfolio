@@ -432,3 +432,9 @@ html,body{overflow-x:clip}
 .shatter.lite .piece{filter:none}
 .shatter.lite .piece-in::after{display:none}
 .piece-in .hero{right:auto;bottom:auto}
+
+/* phones: only the photo card breaks, the copy underneath stays put */
+.hero-stage.photo-break.broken > .hero{visibility:visible}
+.hero-stage.photo-break.broken > .hero .hero-photo,
+.hero-stage.photo-break.broken > .hero .glass-layer{visibility:hidden}
+.hero-stage.photo-break.broken > .hero::before{opacity:0}
