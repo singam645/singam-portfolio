@@ -438,3 +438,85 @@ html,body{overflow-x:clip}
 .hero-stage.photo-break.broken > .hero .hero-photo,
 .hero-stage.photo-break.broken > .hero .glass-layer{visibility:hidden}
 .hero-stage.photo-break.broken > .hero::before{opacity:0}
+
+/* thick bevelled grooves between the glass slabs */
+.grooves .groove{stroke:rgba(0,0,0,.78);stroke-width:7px;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.bev .band.light{stroke-width:15px}
+.bev .band.dark{stroke-width:17px;stroke:rgba(0,0,0,.5)}
+.bev .band.mid{stroke-width:11px}
+.bev .edge.light{stroke-width:2px}
+.bev .edge.dark{stroke-width:2px}
+@media (max-width:760px){
+  .grooves .groove{stroke-width:9px}
+  .bev .band.light{stroke-width:18px}
+  .bev .band.dark{stroke-width:20px}
+  .hero-copy{will-change:transform,opacity}
+}
+
+/* red frosted stats card like the reference */
+.stats{background:linear-gradient(135deg,rgba(170,34,50,.55),rgba(85,14,24,.5));border:1px solid rgba(255,120,130,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 40px rgba(255,60,75,.12),0 24px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.stat{border-color:rgba(255,120,130,.22)}
+@media (max-width:760px){ .num{font-size:clamp(34px,10.4vw,50px)} .stat p{font-size:9px} }
+
+/* =====================================================================
+   NEW HERO: WebGL portrait that dissolves into the global particle field
+   ===================================================================== */
+@font-face{font-family:"Archivo Display";src:url("assets/fonts/archivo-italic.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap}
+
+#scene{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
+
+/* nav: open bar like the reference */
+.nav{top:0;left:0;transform:none;width:100%;padding:26px 3.6vw 18px;border-radius:0;border:0;
+  background:linear-gradient(to bottom,rgba(5,5,6,.82),rgba(5,5,6,0));-webkit-backdrop-filter:none;backdrop-filter:none}
+.logo{font-family:"Archivo Display","Plus Jakarta Sans",sans-serif;font-style:italic;font-weight:900;font-stretch:112%;font-size:34px;letter-spacing:-1px;color:#fff;line-height:1}
+.logo span{color:var(--red-hot)}
+.nav-links{gap:2.6vw;font-size:12px;font-weight:600;letter-spacing:1.6px;margin-left:auto;margin-right:2.4vw}
+.nav-links a{position:relative}
+.nav-links a.active{color:var(--red-hot)}
+.nav-links a.active::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red-hot);border-radius:2px}
+.nav-cta-m{display:none}
+.pill-red.cta-outline{background:transparent;border:1px solid var(--red-hot);color:#fff;box-shadow:none;border-radius:999px;padding:13px 24px;font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase}
+.pill-red.cta-outline:hover{background:rgba(225,29,46,.16);box-shadow:0 0 28px rgba(255,42,60,.45);transform:none}
+
+/* hero layout (percentages taken from the reference at 1600x900) */
+.hero2{position:relative;z-index:2;height:100vh;height:100lvh;min-height:560px;overflow:visible}
+.hero2-fallback{position:absolute;z-index:0;opacity:0;pointer-events:none;
+  --qw:min(52vw,125vh);width:var(--qw);left:calc(50vw - .72 * var(--qw));top:calc(36vh - .45 * var(--qw) / 1.5);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 80%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 80%,transparent);mask-composite:intersect}
+html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
+.h2-side{position:absolute;right:3.4vw;top:36vh;width:18.5vw;margin:0;padding-left:1.6vw;border-left:3px solid var(--red-hot);
+  font-size:clamp(14px,1.15vw,20px);line-height:1.55;color:#e9e9e9;font-weight:400}
+.h2-title{position:absolute;left:0;right:0;top:56vh;text-align:center}
+.h2-eyebrow{margin:0 0 .5vh;font-size:clamp(10px,.82vw,14px);letter-spacing:.46em;text-transform:uppercase;color:#d6d6d6;font-weight:500;transform:translateX(-12vw)}
+.h2-title h1{margin:0;line-height:.86;font-family:"Archivo Display","Plus Jakarta Sans",sans-serif;font-style:italic;font-weight:900;text-transform:uppercase}
+.h2-title h1 span{display:block}
+.h-first{font-size:10vw;font-stretch:112%;letter-spacing:-.01em;color:#ececec;
+  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11.4'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11.4'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.h-last{font-size:12.6vw;font-stretch:66%;letter-spacing:-.005em;margin-top:.4vh;
+  background:linear-gradient(to bottom,#ff2233 0%,#d1111e 55%,#8e0a14 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11.4'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11.4'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+.h2-tag{display:flex;align-items:center;justify-content:center;gap:1.6vw;margin:1.8vh 0 0;font-size:clamp(10px,1.05vw,18px);letter-spacing:.5em;text-transform:uppercase;color:#e4e4e4;font-weight:500}
+.h2-tag i{display:block;width:6.5vw;height:1px;background:var(--red-hot)}
+.h2-tag b{color:var(--red-hot);font-weight:500}
+
+@media (max-width:760px){
+  .nav{padding:16px 5vw 12px}
+  .logo{font-size:28px}
+  .nav-links{margin:0}
+  .nav-cta-m{display:block}
+  .pill-red.cta-outline{display:none}
+  .menu-btn{margin-left:auto}
+  .hero2-fallback{--qw:138vw;left:calc(50vw - .72 * var(--qw));top:calc(29vh - .45 * var(--qw) / 1.5)}
+  .h2-title{top:52vh}
+  .h2-eyebrow{transform:none;letter-spacing:.3em;font-size:10px}
+  .h-first{font-size:17.5vw}
+  .h-last{font-size:17.8vw}
+  .h2-tag{letter-spacing:.2em;font-size:10px;gap:3vw}
+  .h2-tag i{width:8vw}
+  .h2-side{position:absolute;left:8vw;right:8vw;top:auto;bottom:4vh;width:auto;font-size:14px;padding-left:14px}
+}
+
+.nav.scrolled{background:rgba(6,5,6,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:16px;padding-bottom:12px}
+.nav{transition:padding .25s,background .25s}

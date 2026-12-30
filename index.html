@@ -13,22 +13,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/archivo-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <canvas id="particles" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-hidden="true" data-src="assets/portrait.webp"></canvas>
 
   <header class="nav" id="nav">
-    <a class="logo" href="#top" aria-label="Singam Chakrapani, back to top"><span>S</span>INGAM.</a>
+    <a class="logo" href="#top" aria-label="Singam Chakrapani, back to top">SC<span>V</span></a>
     <nav class="nav-links" id="nav-links" aria-label="Main">
-      <a href="#projects">Projects</a>
+      <a href="#top" class="active">Home</a>
       <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
+      <a href="#projects">Work</a>
+      <a href="#skills">Expertise</a>
+      <a class="nav-cta-m" href="#contact">Let's connect</a>
     </nav>
-    <a class="pill-red" href="#contact">Let's talk</a>
+    <a class="pill-red cta-outline" href="#contact">Let's connect <span aria-hidden="true">↗</span></a>
     <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -37,25 +39,13 @@
   <main id="top">
 
     <!-- HERO -->
-    <section class="hero-wrap">
-      <div class="hero-stage" id="hero-stage">
-      <div class="hero" id="hero">
-        <div class="hero-photo">
-          <img src="assets/singam-hero.webp" alt="Portrait of Singam Chakrapani Yadav wearing a glowing red visor against a dark red background" fetchpriority="high">
-        </div>
-        <div class="hero-copy">
-          <p class="eyebrow">Graphic designer <i>•</i> Animation &amp; VFX</p>
-          <h1>Singam</h1>
-          <p class="roles">Graphic Design <b>/</b> Motion <b>/</b> VFX</p>
-          <p class="tagline">Posters, animation and visual effects with a cinematic edge, made to make your brand hard to scroll past.</p>
-          <div class="hero-cta">
-            <a class="btn-glossy" href="#projects">Explore my work</a>
-            <a class="btn-ghost" href="#contact">Get in touch</a>
-          </div>
-        </div>
-      </div>
-      <div class="shatter" id="shatter" aria-hidden="true" inert></div>
-      <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
+    <section class="hero2" id="hero2">
+      <img class="hero2-fallback" src="assets/portrait.webp" alt="Portrait of Singam Chakrapani" fetchpriority="high">
+      <p class="h2-side">I'm a video editor and motion designer creating compelling visual experiences through motion, storytelling and design.</p>
+      <div class="h2-title">
+        <p class="h2-eyebrow">Video Editor &amp; Motion Designer</p>
+        <h1><span class="h-first">Singam</span><span class="h-last">Chakrapani</span></h1>
+        <p class="h2-tag"><i></i><span>Turning ideas into <b>visual stories.</b></span><i></i></p>
       </div>
     </section>
 
@@ -234,6 +224,7 @@
     </div>
   </footer>
 
+  <script src="scene.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -18,6 +18,11 @@
   links.addEventListener('click', function (e) { if (e.target.tagName === 'A') closeMenu(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
 
+  /* ---------- Nav background once the page scrolls ---------- */
+  var navEl = document.getElementById('nav');
+  function navState() { navEl.classList.toggle('scrolled', window.scrollY > 40); }
+  window.addEventListener('scroll', navState, { passive: true }); navState();
+
   /* ---------- Active nav link ---------- */
   var navAnchors = Array.prototype.slice.call(links.querySelectorAll('a'));
   if ('IntersectionObserver' in window) {
@@ -25,12 +30,12 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) {
           navAnchors.forEach(function (a) {
-            a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+            a.classList.toggle('active', a.getAttribute('href') === (en.target.id === 'hero2' ? '#top' : '#' + en.target.id));
           });
         }
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['projects', 'about', 'services', 'skills', 'contact'].forEach(function (id) {
+    ['hero2', 'projects', 'about', 'services', 'skills', 'contact'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) secObs.observe(el);
     });
@@ -219,309 +224,10 @@
   resize();
   var rt;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
-  if (!reduce) {
+  if (window.__glOK) { canvas.style.display = 'none'; }
+  if (!reduce && !window.__glOK) {
     requestAnimationFrame(step);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastScrollY = window.scrollY; requestAnimationFrame(step); } });
   }
 
-  /* ---------- Glass pieces: shared geometry, bevel + hover lighting ---------- */
-  var GV = {
-    1: [0, 0], 2: [0.46, 0], 3: [0.78, 0], 4: [1, 0], 5: [1, 0.66], 6: [1, 1],
-    7: [0.55, 1], 8: [0, 1], 9: [0, 0.42], 10: [0.30, 0.55], 11: [0.62, 0.50], 12: [0.48, 0.80]
-  };
-  var GP = [[1, 2, 10, 9], [2, 3, 11, 10], [3, 4, 5, 11], [9, 10, 12, 7, 8], [10, 11, 5, 6, 7, 12]];
-  var glassPolys = [], GVp = null, photoMode = false, breakH = 600;
-  var lit = [0, 0, 0, 0, 0], lpx = [0, 0, 0, 0, 0], lpy = [0, 0, 0, 0, 0];
-  var SVGNS = 'http://www.w3.org/2000/svg';
-
-  function polyStr(pts) { return 'polygon(' + pts.map(function (q) { return q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px'; }).join(',') + ')'; }
-  function svgEl(name, attrs) {
-    var el = document.createElementNS(SVGNS, name);
-    for (var k in attrs) el.setAttribute(k, attrs[k]);
-    return el;
-  }
-
-  function buildGlass() {
-    var hero = document.getElementById('hero');
-    if (!hero) return;
-    var old = hero.querySelector('.glass-layer');
-    if (old) old.remove();
-    var w = hero.offsetWidth, H = hero.offsetHeight, h = H;
-    var ph = hero.querySelector('.hero-photo');
-    var photoOnly = window.innerWidth <= 760 && ph && ph.offsetHeight && ph.offsetHeight < H - 40;
-    photoMode = !!photoOnly;
-    if (photoOnly) h = ph.offsetHeight;          // phone: glass lives on the photo card only
-    var frac = h / H;
-    GVp = {};
-    for (var vk in GV) GVp[vk] = [GV[vk][0], GV[vk][1] >= 1 ? 1 : GV[vk][1] * frac];
-    var layer = document.createElement('div');
-    layer.className = 'glass-layer';
-    if (photoOnly) layer.style.height = h + 'px';
-    layer.setAttribute('aria-hidden', 'true');
-    var svg = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + H, width: w, height: H, 'class': 'glass-bevel' });
-    var defs = svgEl('defs', {});
-    svg.appendChild(defs);
-    glassPolys = [];
-    GP.forEach(function (ids, i) {
-      var pts = ids.map(function (id) { return [GV[id][0] * w, GV[id][1] * h]; });
-      glassPolys.push(pts);
-      var f = document.createElement('div');
-      f.className = 'facet f' + (i + 1);
-      f.style.clipPath = polyStr(pts);
-      layer.appendChild(f);
-      var cp = svgEl('clipPath', { id: 'gp' + (i + 1) });
-      cp.appendChild(svgEl('polygon', { points: pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') }));
-      defs.appendChild(cp);
-      var g = svgEl('g', { 'class': 'bev bev' + (i + 1), 'clip-path': 'url(#gp' + (i + 1) + ')' });
-      var cx = 0, cy = 0;
-      pts.forEach(function (q) { cx += q[0]; cy += q[1]; });
-      cx /= pts.length; cy /= pts.length;
-      for (var j = 0; j < pts.length; j++) {
-        var a = pts[j], b = pts[(j + 1) % pts.length];
-        var onBorder = (a[0] < 0.5 && b[0] < 0.5) || (a[0] > w - 0.5 && b[0] > w - 0.5) || (a[1] < 0.5 && b[1] < 0.5) || (a[1] > h - 0.5 && b[1] > h - 0.5);
-        if (onBorder) continue;
-        var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
-        var nx = dy / len, ny = -dx / len;
-        var mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy;
-        if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
-        var l = nx * -0.55 + ny * -0.83;
-        var cls = l > 0.2 ? 'light' : (l < -0.2 ? 'dark' : 'mid');
-        var at = { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1) };
-        g.appendChild(svgEl('line', { x1: at.x1, y1: at.y1, x2: at.x2, y2: at.y2, 'class': 'band ' + cls }));
-        g.appendChild(svgEl('line', { x1: at.x1, y1: at.y1, x2: at.x2, y2: at.y2, 'class': 'edge ' + cls }));
-      }
-      svg.appendChild(g);
-    });
-    layer.appendChild(svg);
-    hero.appendChild(layer);
-  }
-
-  function inPoly(pts, x, y) {
-    var inside = false;
-    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-      var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
-      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
-    }
-    return inside;
-  }
-
-  /* ---------- Glass shatter on scroll + cursor cracks ---------- */
-  var stage = document.getElementById('hero-stage');
-  var hero = document.getElementById('hero');
-  var shatter = document.getElementById('shatter');
-  var fx = document.getElementById('hero-fx');
-
-  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  var seed = 11;
-  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-
-  var pieces = [];
-  var heroW = 0, heroH = 0;
-
-  function buildShatter() {
-    shatter.innerHTML = '';
-    pieces = [];
-    heroW = hero.offsetWidth; heroH = hero.offsetHeight;
-    var small = window.innerWidth < 760;
-    var k = small ? 0.55 : 1;
-    shatter.classList.toggle('lite', small);
-    buildGlass();
-    var V = photoMode ? GV : (GVp || GV);
-    var geomH = photoMode ? hero.querySelector('.hero-photo').offsetHeight : heroH;
-    breakH = geomH;
-    stage.classList.toggle('photo-break', photoMode);
-    var defs = [
-      { v: [1, 2, 10, 9],         tx: -170, ty: -90,  tz: 150, rx: 16,  ry: -30, rz: -7, delay: 0.00, ang: 120 },
-      { v: [2, 3, 11, 10],        tx: 10,   ty: -150, tz: 280, rx: 24,  ry: 12,  rz: 5,  delay: 0.04, ang: 160 },
-      { v: [3, 4, 5, 11],         tx: 210,  ty: -70,  tz: 130, rx: 14,  ry: 34,  rz: 9,  delay: 0.08, ang: 200 },
-      { v: [9, 10, 12, 7, 8],     tx: -130, ty: 170,  tz: -90, rx: -22, ry: -22, rz: 6,  delay: 0.06, ang: 70 },
-      { v: [10, 11, 5, 6, 7, 12], tx: 160,  ty: 190,  tz: -60, rx: -16, ry: 26,  rz: -6, delay: 0.10, ang: 300 }
-    ];
-    defs.forEach(function (d) {
-      var poly = d.v.map(function (i) { return V[i]; });
-      // each piece only occupies its own bounding box (much less GPU memory on phones)
-      var pp = poly.map(function (pt) { return [pt[0] * heroW, pt[1] * geomH]; });
-      var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-      pp.forEach(function (q) { minx = Math.min(minx, q[0]); miny = Math.min(miny, q[1]); maxx = Math.max(maxx, q[0]); maxy = Math.max(maxy, q[1]); });
-      minx = Math.floor(minx); miny = Math.floor(miny); maxx = Math.ceil(maxx); maxy = Math.ceil(maxy);
-      var cx = 0, cy = 0;
-      pp.forEach(function (q) { cx += q[0] - minx; cy += q[1] - miny; });
-      cx /= pp.length; cy /= pp.length;
-      var wrap = document.createElement('div');
-      wrap.className = 'piece';
-      wrap.style.cssText = 'left:' + minx + 'px;top:' + miny + 'px;width:' + (maxx - minx) + 'px;height:' + (maxy - miny) + 'px;inset:auto;left:' + minx + 'px;top:' + miny + 'px';
-      var inner = document.createElement('div');
-      inner.className = 'piece-in';
-      inner.style.setProperty('--ang', d.ang + 'deg');
-      inner.style.clipPath = 'polygon(' + pp.map(function (q) { return (q[0] - minx).toFixed(1) + 'px ' + (q[1] - miny).toFixed(1) + 'px'; }).join(',') + ')';
-      var clone = hero.cloneNode(true);
-      clone.removeAttribute('id');
-      clone.style.width = heroW + 'px';
-      clone.style.height = geomH + 'px';
-      if (photoMode) { var hc = clone.querySelector('.hero-copy'); if (hc) hc.remove(); }
-      clone.style.left = (-minx) + 'px';
-      clone.style.top = (-miny) + 'px';
-      if (small) { var gl = clone.querySelector('.glass-layer'); if (gl) gl.remove(); }
-      clone.querySelectorAll('a,button').forEach(function (el) { el.removeAttribute('href'); el.tabIndex = -1; });
-      clone.querySelectorAll('img').forEach(function (im) { im.removeAttribute('fetchpriority'); im.alt = ''; });
-      inner.appendChild(clone);
-      wrap.appendChild(inner);
-      wrap.style.transformOrigin = cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px';
-      shatter.appendChild(wrap);
-      pieces.push({ el: wrap, inner: inner, tx: d.tx * k, ty: d.ty * k, tz: d.tz, rx: d.rx, ry: d.ry, rz: d.rz, delay: d.delay, ang: d.ang });
-    });
-    lastP = -1; pTarget = pDisp = clamp(window.scrollY / (photoMode ? breakH : heroH * 0.95), 0, 1); apply(pDisp);
-  }
-
-  var lastP = -1, pDisp = 0, pTarget = 0, driving = false;
-  function update() {                       // called on scroll / rebuild: set the target
-    if (!pieces.length) return;
-    pTarget = clamp(window.scrollY / (photoMode ? breakH : heroH * 0.95), 0, 1);
-    if (!driving) { driving = true; requestAnimationFrame(drive); }
-  }
-  var lastDrive = 0;
-  function drive(now) {                     // eases the pieces toward the scroll, always lands exactly
-    var dt = lastDrive ? Math.min(now - lastDrive, 64) : 16; lastDrive = now;
-    pDisp += (pTarget - pDisp) * (1 - Math.exp(-dt / 55));
-    if (Math.abs(pTarget - pDisp) < 0.004) pDisp = pTarget;
-    apply(pDisp);
-    if (pDisp !== pTarget) requestAnimationFrame(drive); else { driving = false; lastDrive = 0; }
-  }
-  function apply(p) {
-    if (p === lastP) return;
-    lastP = p;
-    var broken = p > 0.003;
-    stage.classList.toggle('broken', broken);
-    shatter.classList.toggle('on', broken);
-    if (!broken) {                          // fully reassembled: reset every piece
-      for (var j = 0; j < pieces.length; j++) { pieces[j].el.style.transform = ''; pieces[j].el.style.opacity = ''; }
-      return;
-    }
-    shatter.style.setProperty('--edge', Math.min(p * 25, 1).toFixed(3));
-    shatter.style.setProperty('--sheen', clamp(p * 4, 0, 0.9).toFixed(3));
-    for (var i = 0; i < pieces.length; i++) {
-      var pc = pieces[i];
-      var t = smooth((p - pc.delay) / (1 - pc.delay));
-      var e = Math.pow(t, 1.35);
-      var op = 1 - smooth((t - 0.5) / 0.5);
-      pc.el.style.opacity = op.toFixed(3);
-      pc.inner.style.setProperty('--ang', (pc.ang + pc.ry * e * 3).toFixed(0) + 'deg');
-      pc.el.style.transform = 'translate3d(' + (pc.tx * e).toFixed(1) + 'px,' + (pc.ty * e).toFixed(1) + 'px,' + (pc.tz * e).toFixed(1) + 'px) rotateX(' + (pc.rx * e).toFixed(1) + 'deg) rotateY(' + (pc.ry * e).toFixed(1) + 'deg) rotateZ(' + (pc.rz * e).toFixed(1) + 'deg)';
-    }
-  }
-
-  if (hero && (reduce || !shatter)) buildGlass();
-  if (!reduce && stage && hero && shatter) {
-    window.addEventListener('scroll', update, { passive: true });
-    var st;
-    window.addEventListener('resize', function () {
-      clearTimeout(st);
-      st = setTimeout(function () { lastP = -1; buildShatter(); }, 200);
-    });
-    buildShatter();
-    window.addEventListener('load', function () { lastP = -1; buildShatter(); });
-  }
-
-  /* Hero 3D tilt that follows the cursor */
-  var tiltOn = !reduce && stage && window.matchMedia('(hover: hover)').matches;
-  var tcx = 0, tcy = 0;
-  var _vc = {};
-  function setv(n, v) { if (_vc[n] !== v) { _vc[n] = v; stage.style.setProperty(n, v); } }
-  function tiltLoop() {
-    var p = clamp(window.scrollY / (heroH * 0.95 || 600), 0, 1);
-    var k = 1 - clamp(p * 7, 0, 1);
-    tcx += (ptr.tx - tcx) * 0.07;
-    tcy += (ptr.ty - tcy) * 0.07;
-    setv('--rx', (-tcy * 3.4 * k).toFixed(3) + 'deg');
-    setv('--ry', (tcx * 5.2 * k).toFixed(3) + 'deg');
-    setv('--px', (tcx * k).toFixed(3));
-    setv('--py', (tcy * k).toFixed(3));
-    // light up the glass piece under the cursor
-    var hr = hero.getBoundingClientRect();
-    var hx = (ptr.x - hr.left) * (heroW / (hr.width || 1));
-    var hy = (ptr.y - hr.top) * (heroH / (hr.height || 1));
-    for (var gi = 0; gi < glassPolys.length; gi++) {
-      var inside = ptr.x > -9000 && k > 0.2 && inPoly(glassPolys[gi], hx, hy);
-      lit[gi] += ((inside ? 1 : 0) - lit[gi]) * 0.14;
-      if (inside) { lpx[gi] += (hx - lpx[gi]) * 0.35; lpy[gi] += (hy - lpy[gi]) * 0.35; }
-      if (lit[gi] < 0.002) lit[gi] = 0;
-      var n = gi + 1;
-      setv('--lit' + n, lit[gi].toFixed(3));
-      setv('--lx' + n, lpx[gi].toFixed(0) + 'px');
-      setv('--ly' + n, lpy[gi].toFixed(0) + 'px');
-    }
-    requestAnimationFrame(tiltLoop);
-  }
-  if (tiltOn) requestAnimationFrame(tiltLoop);
-
-  /* Cursor cracks over the hero */
-  if (!reduce && fx) {
-    var fctx = fx.getContext('2d');
-    // ---- slicing: a blade cut follows the cursor and fades ----
-    var cuts = [];                       // {x1,y1,x2,y2,born}
-    var lastX = null, lastY = null, running = false;
-    var LIFE = 520;
-    function sizeFx() {
-      var r = stage.getBoundingClientRect();
-      fx.width = r.width * dpr; fx.height = r.height * dpr;
-      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    sizeFx();
-    window.addEventListener('resize', sizeFx);
-    function addCut(x, y) {
-      if (lastX !== null) {
-        var dx = x - lastX, dy = y - lastY, len = Math.sqrt(dx * dx + dy * dy);
-        if (len > 3) {
-          // stretch the cut slightly ahead of the cursor for a sharper blade
-          var ex = x + dx / len * 10, ey = y + dy / len * 10;
-          cuts.push({ x1: lastX, y1: lastY, x2: ex, y2: ey, born: performance.now() });
-          if (cuts.length > 60) cuts.shift();
-          lastX = x; lastY = y;
-          if (!running) { running = true; requestAnimationFrame(drawFx); }
-        }
-      } else { lastX = x; lastY = y; }
-    }
-    function drawFx(now) {
-      var w = fx.width / dpr, h = fx.height / dpr;
-      fctx.clearRect(0, 0, w, h);
-      cuts = cuts.filter(function (c) { return now - c.born < LIFE; });
-      fctx.lineCap = 'round';
-      fctx.globalCompositeOperation = 'lighter';
-      cuts.forEach(function (c) {
-        var a = 1 - (now - c.born) / LIFE;
-        a = a * a;
-        var nx = -(c.y2 - c.y1), ny = (c.x2 - c.x1), nl = Math.sqrt(nx * nx + ny * ny) || 1;
-        nx /= nl; ny /= nl;
-        var gap = 1.6 + (1 - a) * 3;           // the cut opens up as it fades
-        function seg(off, wd, col) {
-          fctx.lineWidth = wd; fctx.strokeStyle = col;
-          fctx.beginPath();
-          fctx.moveTo(c.x1 + nx * off, c.y1 + ny * off);
-          fctx.lineTo(c.x2 + nx * off, c.y2 + ny * off);
-          fctx.stroke();
-        }
-        seg(0, 9, 'rgba(255,42,60,' + (a * 0.22).toFixed(3) + ')');      // glow
-        seg(gap, 1.3, 'rgba(255,90,100,' + (a * 0.9).toFixed(3) + ')');   // red lips
-        seg(-gap, 1.3, 'rgba(255,90,100,' + (a * 0.9).toFixed(3) + ')');
-        seg(0, 1.6, 'rgba(255,255,255,' + (a * 0.95).toFixed(3) + ')');   // bright blade
-      });
-      fctx.globalCompositeOperation = 'source-over';
-      if (cuts.length) requestAnimationFrame(drawFx); else running = false;
-    }
-    hero.addEventListener('mousemove', function (e) {
-      var r = stage.getBoundingClientRect();
-      var x = e.clientX - r.left, y = e.clientY - r.top;
-      hero.style.setProperty('--mx', x + 'px');
-      hero.style.setProperty('--my', y + 'px');
-      addCut(x, y);
-    });
-    hero.addEventListener('mouseleave', function () { lastX = lastY = null; });
-    hero.addEventListener('touchmove', function (e) {       // finger slices on phones
-      var t = e.touches[0]; if (!t) return;
-      var r = stage.getBoundingClientRect();
-      addCut(t.clientX - r.left, t.clientY - r.top);
-    }, { passive: true });
-    hero.addEventListener('touchend', function () { lastX = lastY = null; }, { passive: true });
-  }
 })();
