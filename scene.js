@@ -33,14 +33,38 @@
     '  return vec3(uPivot+r.xy, r.z);',
     '}',
     'float delayAt(vec2 uv){',
-    '  float d=length((uv-vec2(0.72,0.40))*uQS)/(uQS.x*0.72);',
+    '  float d=length((uv-vec2(1.02,0.34))*uQS)/(uQS.x*1.0);',
     '  float n=vnoise(uv*vec2(22.,15.))*0.7+vnoise(uv*vec2(60.,40.))*0.3;',
-    '  return clamp(d,0.0,1.0)*0.55+(n-0.5)*0.14+0.07;',
+    '  return clamp(d,0.0,1.0)*0.58+(n-0.5)*0.14+0.07;',
     '}',
     'float feather(vec2 uv){',
     '  return smoothstep(0.0,0.14,uv.x)*smoothstep(0.0,0.10,1.0-uv.x)*smoothstep(0.0,0.14,uv.y)*smoothstep(0.0,0.20,1.0-uv.y);',
     '}',
     'vec2 project(vec3 p){ return p.xy*(uF/(uF-p.z)); }'
+  ].join('\n');
+
+  var FOG_VS = 'attribute vec2 aP; varying vec2 vS; void main(){ vS=aP*0.5+0.5; gl_Position=vec4(aP,0.0,1.0); }';
+  var FOG_FS = [
+    'precision mediump float; varying vec2 vS;',
+    'uniform vec2 uRes; uniform float uTime; uniform float uScroll; uniform float uFog; uniform float uSeed;',
+    'float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }',
+    'float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);',
+    '  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x), mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x), f.y); }',
+    'float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*vn(p); p=p*2.03+vec2(17.1,9.2); a*=0.5; } return v; }',
+    'void main(){',
+    '  vec2 s=vS*uRes; float W=uRes.x, H=uRes.y;',
+    '  vec2 q=s/(0.42*H); float t=uTime;',
+    '  float n=fbm(q+vec2(t*0.020,-t*0.014)+uSeed);',
+    '  float m=fbm(q*1.7+vec2(-t*0.017,t*0.011)+n*1.2+7.3);',
+    '  float cloud=smoothstep(0.30,0.80,n*0.62+m*0.5);',
+    '  vec2 c1=vec2(0.69*W,0.50*H+uScroll*0.55); vec2 c2=vec2(0.31*W,0.46*H+uScroll*0.55);',
+    '  float b1=exp(-pow(length((s-c1)/vec2(0.30*W,0.46*H)),2.0)*1.5);',
+    '  float b2=exp(-pow(length((s-c2)/vec2(0.20*W,0.40*H)),2.0)*1.7)*0.45;',
+    '  float d=cloud*(b1+b2)*uFog;',
+    '  vec3 col=mix(vec3(0.55,0.02,0.05),vec3(1.0,0.16,0.20),smoothstep(0.2,0.9,m));',
+    '  float a=clamp(d*0.78,0.0,0.9);',
+    '  gl_FragColor=vec4(col*a,a);',
+    '}'
   ].join('\n');
 
   var QUAD_VS = COMMON + [
@@ -125,9 +149,9 @@
   function layout() {
     var vw = canvas.clientWidth, vh = canvas.clientHeight;
     var mobile = vw <= 760;
-    var qw = mobile ? vw * 1.38 : Math.min(vw * 0.52, vh * 1.25);
+    var qw = mobile ? vw * 1.62 : Math.min(vw * 0.62, vh * 1.55);
     var qh = qw / IMG_RATIO;
-    var faceX = vw * 0.5, faceY = vh * (mobile ? 0.29 : 0.36);
+    var faceX = vw * 0.5, faceY = vh * (mobile ? 0.30 : 0.41);
     Q = { vw: vw, vh: vh, qw: qw, qh: qh, faceX: faceX, faceY: faceY, mobile: mobile };
   }
 
@@ -167,6 +191,10 @@
     buf.pUv = mk(uv); buf.pSeed = mk(seed); buf.pCol = mk(col);
   }
 
+  function buildFog() {
+    buf.fog = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf.fog);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  }
   function buildQuad() {
     var cols = 72, rows = 48, vtx = new Float32Array((cols + 1) * (rows + 1) * 2), k = 0;
     for (var j = 0; j <= rows; j++) for (var i = 0; i <= cols; i++) { vtx[k++] = i / cols; vtx[k++] = j / rows; }
@@ -215,6 +243,15 @@
     }
 
     gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(prog.f.p);
+    gl.uniform2f(prog.f.u.uRes, Q.vw, Q.vh);
+    gl.uniform1f(prog.f.u.uTime, reduce ? 0 : (now - t0) / 1000);
+    gl.uniform1f(prog.f.u.uScroll, sy);
+    gl.uniform1f(prog.f.u.uSeed, 3.7);
+    gl.uniform1f(prog.f.u.uFog, fade * (1 - 0.55 * Math.min(progScroll, 1)));
+    attr(prog.f, 'aP', buf.fog, 2, gl.FLOAT);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (progScroll < 0.8) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(prog.q.p); common(prog.q);
@@ -253,9 +290,10 @@
       if (!gl) return false;
       prog.q = program(QUAD_VS, QUAD_FS);
       prog.p = program(PART_VS, PART_FS);
+      prog.f = program(FOG_VS, FOG_FS);
     } catch (err) { console.warn('[scene] WebGL unavailable:', err && err.message); gl = null; return false; }
     window.__glOK = true; root.classList.add('gl');
-    buildQuad(); resize();
+    buildQuad(); buildFog(); resize();
     var img = new Image();
     img.onload = function () {
       if (!gl) return;
@@ -283,6 +321,7 @@
       if (tex) gl.deleteTexture(tex);
       if (prog.q) gl.deleteProgram(prog.q.p);
       if (prog.p) gl.deleteProgram(prog.p.p);
+      if (prog.f) gl.deleteProgram(prog.f.p);
     } catch (e) {}
     buf = {}; tex = null; prog = {}; gl = null;
   }
