@@ -78,7 +78,7 @@
     'void main(){',
     '  float dl=delayAt(vUv);',
     '  float a=(1.0-smoothstep(dl-0.02,dl+0.05,uProg))*feather(vUv)*uFade;',
-    '  vec3 c=texture2D(uTex,vUv).rgb*1.14;',
+    '  vec3 c=pow(texture2D(uTex,vUv).rgb,vec3(0.86))*1.12;',
     '  gl_FragColor=vec4(c*a,a);',
     '}'
   ].join('\n');
@@ -149,9 +149,10 @@
   function layout() {
     var vw = canvas.clientWidth, vh = canvas.clientHeight;
     var mobile = vw <= 760;
-    var qw = mobile ? vw * 1.62 : Math.min(vw * 0.62, vh * 1.55);
+    var u = Math.min(vw / 16, vh / 9);
+    var qw = mobile ? vw * 1.62 : 10.3 * u;
     var qh = qw / IMG_RATIO;
-    var faceX = vw * 0.5, faceY = vh * (mobile ? 0.30 : 0.41);
+    var faceX = vw * 0.5, faceY = mobile ? vh * 0.30 : 3.55 * u;
     Q = { vw: vw, vh: vh, qw: qw, qh: qh, faceX: faceX, faceY: faceY, mobile: mobile };
   }
 
