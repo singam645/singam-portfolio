@@ -95,7 +95,7 @@
     'void main(){',
     '  float jit=(aSeed.x-0.5)*0.05;',
     '  float dl=delayAt(aUv)+jit+0.02;',
-    '  float t=clamp((uProg-dl)/0.35,0.0,1.0);',
+    '  float t=clamp((uProg-dl)/0.55,0.0,1.0);',
     '  float h2=fract(aSeed.x*17.31+aSeed.z*5.17);',
     '  float h3=fract(aSeed.y*13.7+aSeed.w*9.3);',
     '  float persist=step(h2,uVis);',
@@ -114,19 +114,19 @@
     '  float depthFade=smoothstep(0.0,0.28,zf-zmin)*smoothstep(0.0,0.45,zmin+zr-zf);',
     '  vec3 p=mix(hp,fp,e);',
     '  vec3 dir=normalize(vec3(aSeed.x-0.5,aSeed.y-0.5,aSeed.z-0.5)+0.001);',
-    '  p+=dir*sin(3.14159*e)*(110.0+300.0*aSeed.w);',
+    '  p+=dir*sin(3.14159*e)*(130.0+300.0*aSeed.w);',
     '  p.xy+=vec2(sin(uTime*0.35+aSeed.x*40.0),cos(uTime*0.30+aSeed.y*40.0))*(5.0+12.0*aSeed.w)*e*uMotion;',
     '  vec2 dd=p.xy-uPtr; float dist=length(dd);',
     '  p.xy+=dd/(dist+1.0)*exp(-dist*dist/(2.0*190.0*190.0))*85.0*e*uMotion;',
-    '  float orb=step(0.92,h3); float mid=step(0.74,h3)*(1.0-orb);',
+    '  float orb=step(0.90,h3); float mid=step(0.72,h3)*(1.0-orb);',
     '  float rr=1.5+pow(fract(h3*31.7+aSeed.x),3.0)*15.0;',
     '  float szF=mix(mix(3.4+3.6*aSeed.w,8.0+7.0*aSeed.w,mid),rr*8.2,orb)*pow(sc,0.85);',
-    '  float sz=mix(2.6,szF,e);',
+    '  float sz=mix(2.6,szF,e)*(1.0+0.3*sin(3.14159*e));',
     '  float persA=mix(1.0,persist,smoothstep(0.55,1.0,e));',
     '  vec3 glow=vec3(1.0,0.10,0.16)*(0.55+0.9*aSeed.w);',
     '  vCol=mix(aCol.rgb*1.25,glow,smoothstep(0.05,0.75,e));',
     '  float fa=mix(0.85,mix(0.6,0.5,orb),max(orb,mid));',
-    '  vA=smoothstep(0.0,0.05,t)*persA*mix(feather(aUv),depthFade,e)*uFade*mix(1.0,fa,e);',
+    '  vA=smoothstep(0.0,0.05,t)*persA*mix(feather(aUv),depthFade,e)*uFade*mix(1.0,fa,e)*(1.0-0.65*sin(3.14159*e));',
     '  vSoft=mix(0.35,mix(0.65,1.0,max(orb,mid)),e);',
     '  gl_Position=vec4(project(p)/(uRes*0.5),0.0,1.0);',
     '  gl_PointSize=sz*uPR*(uF/(uF-p.z));',
@@ -253,7 +253,7 @@
     if (!lastNow0) { flyS = sy; lastNow0 = 1; }
     flyS += (sy - flyS) * (1 - Math.exp(-dtS * 7));      /* eased scroll: particles fly toward you while scrolling, ease to rest when you stop */
     if (Math.abs(sy - flyS) < 0.05) flyS = sy;
-    var progScroll = Math.min(Math.max(sy / (Q.vh * 0.9), 0), 1) * 1.15;
+    var progScroll = Math.min(Math.max(sy / (Q.vh * 1.0), 0), 1) * 1.3;
     var el = (now - introStart) / 1000;
     var fade = ease(el / 0.9);
     var yaw = 0;
@@ -319,7 +319,7 @@
       var u = prog.p.u;
       gl.uniform1f(u.uScroll, sy); gl.uniform1f(u.uTime, (now - t0) / 1000);
       gl.uniform2f(u.uPtr, ptr.x, ptr.y); gl.uniform1f(u.uPR, PR);
-      gl.uniform1f(u.uMotion, motion); gl.uniform1f(u.uVis, Q.mobile ? 0.26 : 0.26);
+      gl.uniform1f(u.uMotion, motion); gl.uniform1f(u.uVis, Q.mobile ? 0.15 : 0.14);
       gl.uniform1f(u.uVh, Q.vh); gl.uniform1f(u.uFade, fade);
       gl.uniform1f(u.uFly, flyS); gl.uniform2f(u.uPN, ptr.x / (Q.vw * 0.5), -ptr.y / (Q.vh * 0.5));
       attr(prog.p, 'aUv', buf.pUv, 2, gl.FLOAT);
