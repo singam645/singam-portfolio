@@ -11,6 +11,7 @@
   var prog = {}, buf = {}, tex = null, N = 0, idx = null, idxCount = 0;
   var IMG_RATIO = 900 / 720, FACE = [0.485, 0.37];
   var FRAMES = 67, FPS = 12, FRAME_DIR = 'assets/hero/f';
+  var flyS = 0, lastNow = 0, lastNow0 = 0;
   var frames = [], tex2 = null, curA = -1, curB = -1, introDone = false, idleT0 = 0;
   var IDLE_A = 44, IDLE_B = 66, IDLE_SPEED = 0.55;
   var W = 0, H = 0, PR = 1, Q = {};
@@ -89,7 +90,7 @@
 
   var PART_VS = COMMON + [
     'attribute vec2 aUv; attribute vec4 aSeed; attribute vec4 aCol;',
-    'uniform float uScroll; uniform float uTime; uniform vec2 uPtr; uniform float uPR; uniform float uMotion; uniform float uVis; uniform float uVh; uniform float uFade;',
+    'uniform float uScroll; uniform float uTime; uniform vec2 uPtr; uniform float uPR; uniform float uMotion; uniform float uVis; uniform float uVh; uniform float uFade; uniform float uFly; uniform vec2 uPN;',
     'varying vec3 vCol; varying float vA; varying float vSoft;',
     'void main(){',
     '  float jit=(aSeed.x-0.5)*0.05;',
@@ -101,25 +102,32 @@
     '  if(t<=0.0 || (t>0.995 && persist<0.5)){ gl_Position=vec4(2.0,2.0,2.0,1.0); gl_PointSize=0.0; vA=0.0; vCol=vec3(0.); vSoft=0.; return; }',
     '  float e=t*t*(3.0-2.0*t);',
     '  vec3 hp=homePos(aUv);',
-    '  float R=uVh*1.5; float k=0.10+0.55*aSeed.w;',
-    '  float fy=(fract(aSeed.y+uScroll*k/R)-0.5)*R;',
-    '  float fx=(aSeed.z-0.5)*uRes.x*1.25;',
-    '  float fz=(aSeed.w-0.5)*700.0;',
-    '  vec3 fp=vec3(fx,fy,fz);',
+    '  /* persistent field = real depth field: own depth, own parallax, flies toward the camera while scrolling */',
+    '  float half_=max(uRes.x,uRes.y)*0.5; float zr=1.5, zmin=0.4;',
+    '  float spd=0.55+1.1*fract(aSeed.x*7.7+aSeed.w);',
+    '  float par=0.5+1.2*fract(aSeed.x*5.3+aSeed.y);',
+    '  float z0=zmin+fract(aSeed.w*3.1+aSeed.z)*zr;',
+    '  float zf=zmin+mod(z0-zmin-0.0032*spd*uFly,zr);',
+    '  float sc=1.0/zf;',
+    '  float xw=(aSeed.z-0.5)*3.4; float yw=(fract(aSeed.y*7.13+aSeed.x*3.7)-0.5)*3.4;',
+    '  vec3 fp=vec3(xw*half_*sc-uPN.x*95.0*par*sc, -yw*half_*sc+uPN.y*62.0*par*sc, 0.0);',
+    '  float depthFade=smoothstep(0.0,0.28,zf-zmin)*smoothstep(0.0,0.45,zmin+zr-zf);',
     '  vec3 p=mix(hp,fp,e);',
     '  vec3 dir=normalize(vec3(aSeed.x-0.5,aSeed.y-0.5,aSeed.z-0.5)+0.001);',
     '  p+=dir*sin(3.14159*e)*(110.0+300.0*aSeed.w);',
     '  p.xy+=vec2(sin(uTime*0.35+aSeed.x*40.0),cos(uTime*0.30+aSeed.y*40.0))*(5.0+12.0*aSeed.w)*e*uMotion;',
     '  vec2 dd=p.xy-uPtr; float dist=length(dd);',
-    '  p.xy+=dd/(dist+1.0)*exp(-dist*dist/(2.0*150.0*150.0))*60.0*e*uMotion;',
-    '  float big=step(0.955,h3); float bok=step(0.992,fract(h3*7.7+h2));',
-    '  float sz=mix(2.4,5.6,aSeed.w*aSeed.w)*(1.0+big*2.6);',
-    '  sz=mix(2.6,sz,e); sz=mix(sz,40.0+34.0*aSeed.w,bok*e);',
+    '  p.xy+=dd/(dist+1.0)*exp(-dist*dist/(2.0*190.0*190.0))*85.0*e*uMotion;',
+    '  float orb=step(0.92,h3); float mid=step(0.74,h3)*(1.0-orb);',
+    '  float rr=1.5+pow(fract(h3*31.7+aSeed.x),3.0)*15.0;',
+    '  float szF=mix(mix(3.4+3.6*aSeed.w,8.0+7.0*aSeed.w,mid),rr*8.2,orb)*pow(sc,0.85);',
+    '  float sz=mix(2.6,szF,e);',
     '  float persA=mix(1.0,persist,smoothstep(0.55,1.0,e));',
     '  vec3 glow=vec3(1.0,0.10,0.16)*(0.55+0.9*aSeed.w);',
     '  vCol=mix(aCol.rgb*1.25,glow,smoothstep(0.05,0.75,e));',
-    '  vA=smoothstep(0.0,0.05,t)*persA*mix(feather(aUv),1.0,e)*uFade*mix(1.0,0.85,e)*mix(1.0,0.22,bok);',
-    '  vSoft=mix(0.35,1.0,e);',
+    '  float fa=mix(0.85,mix(0.6,0.5,orb),max(orb,mid));',
+    '  vA=smoothstep(0.0,0.05,t)*persA*mix(feather(aUv),depthFade,e)*uFade*mix(1.0,fa,e);',
+    '  vSoft=mix(0.35,mix(0.65,1.0,max(orb,mid)),e);',
     '  gl_Position=vec4(project(p)/(uRes*0.5),0.0,1.0);',
     '  gl_PointSize=sz*uPR*(uF/(uF-p.z));',
     '}'
@@ -241,6 +249,10 @@
     if (!running) return;
     raf = requestAnimationFrame(frame);
     var sy = window.pageYOffset || 0;
+    var dtS = lastNow ? Math.min((now - lastNow) / 1000, 0.1) : 0.016; lastNow = now;
+    if (!lastNow0) { flyS = sy; lastNow0 = 1; }
+    flyS += (sy - flyS) * (1 - Math.exp(-dtS * 7));      /* eased scroll: particles fly toward you while scrolling, ease to rest when you stop */
+    if (Math.abs(sy - flyS) < 0.05) flyS = sy;
     var progScroll = Math.min(Math.max(sy / (Q.vh * 0.9), 0), 1) * 1.15;
     var el = (now - introStart) / 1000;
     var fade = ease(el / 0.9);
@@ -307,8 +319,9 @@
       var u = prog.p.u;
       gl.uniform1f(u.uScroll, sy); gl.uniform1f(u.uTime, (now - t0) / 1000);
       gl.uniform2f(u.uPtr, ptr.x, ptr.y); gl.uniform1f(u.uPR, PR);
-      gl.uniform1f(u.uMotion, motion); gl.uniform1f(u.uVis, Q.mobile ? 0.22 : 0.20);
+      gl.uniform1f(u.uMotion, motion); gl.uniform1f(u.uVis, Q.mobile ? 0.26 : 0.26);
       gl.uniform1f(u.uVh, Q.vh); gl.uniform1f(u.uFade, fade);
+      gl.uniform1f(u.uFly, flyS); gl.uniform2f(u.uPN, ptr.x / (Q.vw * 0.5), -ptr.y / (Q.vh * 0.5));
       attr(prog.p, 'aUv', buf.pUv, 2, gl.FLOAT);
       attr(prog.p, 'aSeed', buf.pSeed, 4, gl.FLOAT);
       attr(prog.p, 'aCol', buf.pCol, 4, gl.UNSIGNED_BYTE, true);
