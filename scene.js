@@ -9,7 +9,9 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var gl = null, raf = 0, running = false, ready = false, lost = false;
   var prog = {}, buf = {}, tex = null, N = 0, idx = null, idxCount = 0;
-  var IMG_RATIO = 1536 / 1024, FACE = [0.72, 0.45];
+  var IMG_RATIO = 900 / 720, FACE = [0.485, 0.37];
+  var FRAMES = 67, FPS = 12, FRAME_DIR = 'assets/hero/f';
+  var frames = [], tex2 = null, curA = -1, curB = -1, introDone = false;
   var W = 0, H = 0, PR = 1, Q = {};
   var ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   var t0 = performance.now(), introStart = 0;
@@ -27,7 +29,7 @@
     'float depthAt(vec2 uv){ return (max(headMask(uv),bodyMask(uv))-0.18)*uDepth; }',
     'vec3 homePos(vec2 uv){',
     '  float m=smoothstep(0.0,0.55,max(headMask(uv),bodyMask(uv)));',
-    '  vec3 lp=vec3((uv-vec2(0.72,0.45))*uQS*vec2(1.,-1.), depthAt(uv));',
+    '  vec3 lp=vec3((uv-vec2(0.485,0.37))*uQS*vec2(1.,-1.), depthAt(uv));',
     '  float a=uYaw*m; float c=cos(a), s=sin(a);',
     '  vec3 r=vec3(c*lp.x+s*lp.z, lp.y, -s*lp.x+c*lp.z);',
     '  return vec3(uPivot+r.xy, r.z);',
@@ -38,7 +40,7 @@
     '  return clamp(d,0.0,1.0)*0.58+(n-0.5)*0.14+0.07;',
     '}',
     'float feather(vec2 uv){',
-    '  return smoothstep(0.0,0.14,uv.x)*smoothstep(0.0,0.10,1.0-uv.x)*smoothstep(0.0,0.14,uv.y)*smoothstep(0.0,0.20,1.0-uv.y);',
+    '  return smoothstep(0.0,0.17,uv.x)*smoothstep(0.0,0.17,1.0-uv.x)*smoothstep(0.0,0.03,uv.y)*smoothstep(0.0,0.20,1.0-uv.y);',
     '}',
     'vec2 project(vec3 p){ return p.xy*(uF/(uF-p.z)); }'
   ].join('\n');
@@ -74,11 +76,11 @@
   ].join('\n');
 
   var QUAD_FS = COMMON + [
-    'uniform sampler2D uTex; uniform float uFade; varying vec2 vUv;',
+    'uniform sampler2D uTex; uniform sampler2D uTex2; uniform float uMix; uniform float uFade; varying vec2 vUv;',
     'void main(){',
     '  float dl=delayAt(vUv);',
     '  float a=(1.0-smoothstep(dl-0.02,dl+0.05,uProg))*feather(vUv)*uFade;',
-    '  vec3 c=pow(texture2D(uTex,vUv).rgb,vec3(0.86))*1.12;',
+    '  vec3 c=pow(mix(texture2D(uTex,vUv).rgb,texture2D(uTex2,vUv).rgb,uMix),vec3(0.9))*1.08;',
     '  gl_FragColor=vec4(c*a,a);',
     '}'
   ].join('\n');
@@ -150,9 +152,9 @@
     var vw = canvas.clientWidth, vh = canvas.clientHeight;
     var mobile = vw <= 760;
     var u = Math.min(vw / 16, vh / 9);
-    var qw = mobile ? vw * 1.62 : 10.3 * u;
+    var qw = mobile ? vw * 2.1 : 12.6 * u;
     var qh = qw / IMG_RATIO;
-    var faceX = vw * 0.5, faceY = mobile ? vh * 0.30 : 3.55 * u;
+    var faceX = vw * 0.5, faceY = mobile ? vh * 0.30 : 3.48 * u;
     Q = { vw: vw, vh: vh, qw: qw, qh: qh, faceX: faceX, faceY: faceY, mobile: mobile };
   }
 
@@ -171,15 +173,15 @@
   function buildParticles(img) {
     var mobile = window.innerWidth <= 760;
     N = mobile ? 24000 : 70000;
-    var c = document.createElement('canvas'); c.width = 768; c.height = 512;
-    var x = c.getContext('2d'); x.drawImage(img, 0, 0, 768, 512);
-    var d = x.getImageData(0, 0, 768, 512).data;
+    var c = document.createElement('canvas'); c.width = 768; c.height = 614;
+    var x = c.getContext('2d'); x.drawImage(img, 0, 0, 768, 614);
+    var d = x.getImageData(0, 0, 768, 614).data;
     var rand = rng(20261230);
     var uv = new Float32Array(N * 2), seed = new Float32Array(N * 4), col = new Uint8Array(N * 4);
     for (var i = 0; i < N; i++) {
       var u, v, p, tries = 0, ix, o, lum;
       do {
-        u = rand(); v = rand(); ix = ((v * 511) | 0) * 768 + ((u * 767) | 0); o = ix * 4;
+        u = rand(); v = rand(); ix = ((v * 613) | 0) * 768 + ((u * 767) | 0); o = ix * 4;
         lum = (0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]) / 255;
         p = 0.08 + Math.pow(lum, 0.85) * 2.0;
         tries++;
@@ -220,6 +222,19 @@
   /* ---------- frame ---------- */
   function ease(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return 1 - Math.pow(1 - t, 3); }
 
+  function upload(t, i) {
+    var im = frames[Math.min(i, frames.length - 1)];
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+  }
+  /* two textures hold the current and next clip frame; only one upload happens per clip step */
+  function setFrames(a, b) {
+    if (a === curA && b === curB) return;
+    if (a === curB && curA !== -1) { var t = tex; tex = tex2; tex2 = t; var oa = curA; curA = a; curB = oa; }
+    if (a !== curA) { upload(tex, a); curA = a; }
+    if (b !== curB) { upload(tex2, b); curB = b; }
+  }
+
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
@@ -227,13 +242,22 @@
     var progScroll = Math.min(Math.max(sy / (Q.vh * 0.9), 0), 1) * 1.15;
     var el = (now - introStart) / 1000;
     var fade = ease(el / 0.9);
-    var yaw = reduce ? 0 : -0.30 * (1 - ease((el - 0.25) / 2.6));
+    var yaw = 0;
     ptr.x += (ptr.tx - ptr.x) * 0.08; ptr.y += (ptr.ty - ptr.y) * 0.08;
     var motion = reduce ? 0 : 1;
 
+    /* intro: play the head-turn clip once, then rest on the last frame. Scrolling skips straight to the rest pose. */
+    var mixv = 0, fa, fb;
+    if (introDone || reduce || sy > 12) { introDone = true; fa = fb = FRAMES - 1; }
+    else {
+      var ft = Math.max(0, (now - introStart) / 1000 - 0.35) * FPS;
+      if (ft >= FRAMES - 1) { introDone = true; fa = fb = FRAMES - 1; }
+      else { fa = Math.floor(ft); fb = fa + 1; mixv = ft - fa; mixv = mixv * mixv * (3 - 2 * mixv); }
+    }
+    setFrames(fa, fb);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     var pivotX = Q.faceX - Q.vw / 2, pivotY = Q.vh / 2 - (Q.faceY - sy);
-    var depth = Q.qw * 0.16;
+    var depth = 0;
 
     function common(p) {
       var u = p.u;
@@ -258,6 +282,8 @@
       gl.useProgram(prog.q.p); common(prog.q);
       gl.uniform1f(prog.q.u.uFade, fade);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(prog.q.u.uTex, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex2); gl.uniform1i(prog.q.u.uTex2, 1);
+      gl.uniform1f(prog.q.u.uMix, mixv); gl.activeTexture(gl.TEXTURE0);
       attr(prog.q, 'aUv', buf.qUv, 2, gl.FLOAT);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.qIdx);
       gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0);
@@ -295,22 +321,32 @@
     } catch (err) { console.warn('[scene] WebGL unavailable:', err && err.message); gl = null; return false; }
     window.__glOK = true; root.classList.add('gl');
     buildQuad(); buildFog(); resize();
-    var img = new Image();
-    img.onload = function () {
-      if (!gl) return;
+    var got = 0, started = false;
+    function go() {
+      if (started || !gl) return; started = true;
+      for (var k = FRAMES - 1; k >= 0; k--) if (!frames[k]) frames[k] = frames[k + 1];
+      if (!frames[FRAMES - 1]) { fail(); return; }
       try {
-        tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        buildParticles(img);
+        function mkTex() {
+          var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          return t;
+        }
+        tex = mkTex(); tex2 = mkTex(); curA = curB = -1;
+        buildParticles(frames[FRAMES - 1]);
       } catch (e) { console.warn('[scene] texture failed', e); fail(); return; }
       introStart = performance.now(); start();
-    };
-    img.onerror = fail;
-    img.src = canvas.getAttribute('data-src') || 'assets/portrait.webp';
+    }
+    for (var n = 0; n < FRAMES; n++) (function (n) {
+      var im = new Image();
+      im.onload = function () { frames[n] = im; if (++got === FRAMES) go(); };
+      im.onerror = function () { if (++got === FRAMES) go(); };
+      im.src = FRAME_DIR + (n < 10 ? '0' : '') + n + '.webp';
+    })(n);
+    setTimeout(go, 9000);
     return true;
   }
 
@@ -319,12 +355,12 @@
     if (!gl) return;
     try {
       Object.keys(buf).forEach(function (k) { gl.deleteBuffer(buf[k]); });
-      if (tex) gl.deleteTexture(tex);
+      if (tex) gl.deleteTexture(tex); if (tex2) gl.deleteTexture(tex2);
       if (prog.q) gl.deleteProgram(prog.q.p);
       if (prog.p) gl.deleteProgram(prog.p.p);
       if (prog.f) gl.deleteProgram(prog.f.p);
     } catch (e) {}
-    buf = {}; tex = null; prog = {}; gl = null;
+    buf = {}; tex = null; tex2 = null; frames = []; curA = curB = -1; introDone = false; prog = {}; gl = null;
   }
 
   /* ---------- events ---------- */

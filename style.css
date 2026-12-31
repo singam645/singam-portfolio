@@ -482,9 +482,9 @@ html,body{overflow-x:clip}
 /* hero layout (percentages taken from the reference at 1600x900) */
 .hero2{position:relative;z-index:2;height:100vh;height:100lvh;min-height:560px;overflow:visible}
 .hero2-fallback{position:absolute;z-index:0;opacity:0;pointer-events:none;
-  --qw:min(62vw,155vh);width:var(--qw);left:calc(50vw - .72 * var(--qw));top:calc(41vh - .45 * var(--qw) / 1.5);
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 80%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 14%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 80%,transparent);mask-composite:intersect}
+  --qw:min(84vw,210vh);width:var(--qw);left:calc(50vw - .485 * var(--qw));top:calc(43vh - .37 * var(--qw) / 1.25);
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 80%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 17%,#000 83%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 80%,transparent);mask-composite:intersect}
 html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
 .h2-side{position:absolute;right:3.4vw;top:36vh;width:18.5vw;margin:0;padding-left:1.6vw;border-left:3px solid var(--red-hot);
   font-size:clamp(13px,.98vw,17px);line-height:1.55;color:#e9e9e9;font-weight:400}
@@ -508,7 +508,7 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
   .nav-cta-m{display:block}
   .pill-red.cta-outline{display:none}
   .menu-btn{margin-left:auto}
-  .hero2-fallback{--qw:162vw;left:calc(50vw - .72 * var(--qw));top:calc(30vh - .45 * var(--qw) / 1.5)}
+  .hero2-fallback{--qw:210vw;left:calc(50vw - .485 * var(--qw));top:calc(30vh - .37 * var(--qw) / 1.25)}
   .h2-title{top:52vh;bottom:auto}
   .h2-eyebrow{transform:none;letter-spacing:.3em;font-size:10px}
   .h-first{font-size:17.5vw}
@@ -526,7 +526,7 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
 @media (min-width:761px){
   :root{--u:min(6.25vw,11.1111vh)}
   @supports (height:1lvh){:root{--u:min(6.25vw,11.1111lvh)}}
-  .hero2-fallback{--qw:calc(10.3 * var(--u));left:calc(50vw - .72 * var(--qw));top:calc(3.55 * var(--u) - .45 * var(--qw) / 1.5)}
+  .hero2-fallback{--qw:calc(12.6 * var(--u));left:calc(50vw - .485 * var(--qw));top:calc(3.48 * var(--u) - .37 * var(--qw) / 1.25)}
   .h2-side{right:auto;left:calc(50vw + 4.35 * var(--u));top:calc(3.25 * var(--u));width:calc(3.1 * var(--u));padding-left:calc(.3 * var(--u));font-size:max(13px,calc(.18 * var(--u)))}
   .h2-title{bottom:calc(.3 * var(--u))}
   .h2-eyebrow{margin:0 0 calc(.06 * var(--u)) calc(50vw - 3.85 * var(--u));text-align:left;transform:none;font-size:max(10px,calc(.145 * var(--u)))}
