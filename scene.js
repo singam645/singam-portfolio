@@ -11,7 +11,8 @@
   var prog = {}, buf = {}, tex = null, N = 0, idx = null, idxCount = 0;
   var IMG_RATIO = 900 / 720, FACE = [0.485, 0.37];
   var FRAMES = 67, FPS = 12, FRAME_DIR = 'assets/hero/f';
-  var frames = [], tex2 = null, curA = -1, curB = -1, introDone = false;
+  var frames = [], tex2 = null, curA = -1, curB = -1, introDone = false, idleT0 = 0;
+  var IDLE_A = 44, IDLE_B = 66, IDLE_SPEED = 0.55;
   var W = 0, H = 0, PR = 1, Q = {};
   var ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   var t0 = performance.now(), introStart = 0;
@@ -56,13 +57,14 @@
     'void main(){',
     '  vec2 s=vS*uRes; float W=uRes.x, H=uRes.y;',
     '  vec2 q=s/(0.42*H); float t=uTime;',
-    '  float n=fbm(q+vec2(t*0.020,-t*0.014)+uSeed);',
-    '  float m=fbm(q*1.7+vec2(-t*0.017,t*0.011)+n*1.2+7.3);',
+    '  float n=fbm(q+vec2(t*0.060,-t*0.032)+uSeed);',
+    '  float m=fbm(q*1.7+vec2(-t*0.050,t*0.026)+n*1.2+7.3);',
     '  float cloud=smoothstep(0.30,0.80,n*0.62+m*0.5);',
     '  vec2 c1=vec2(0.69*W,0.50*H+uScroll*0.55); vec2 c2=vec2(0.31*W,0.46*H+uScroll*0.55);',
     '  float b1=exp(-pow(length((s-c1)/vec2(0.30*W,0.46*H)),2.0)*1.5);',
     '  float b2=exp(-pow(length((s-c2)/vec2(0.20*W,0.40*H)),2.0)*1.7)*0.45;',
-    '  float d=cloud*(b1+b2)*uFog;',
+    '  float broad=smoothstep(0.38,0.82,n*0.55+m*0.55)*0.34;',
+    '  float d=(cloud*(b1+b2)+broad)*uFog;',
     '  vec3 col=mix(vec3(0.55,0.02,0.05),vec3(1.0,0.16,0.20),smoothstep(0.2,0.9,m));',
     '  float a=clamp(d*0.78,0.0,0.9);',
     '  gl_FragColor=vec4(col*a,a);',
@@ -110,9 +112,9 @@
     '  p.xy+=vec2(sin(uTime*0.35+aSeed.x*40.0),cos(uTime*0.30+aSeed.y*40.0))*(5.0+12.0*aSeed.w)*e*uMotion;',
     '  vec2 dd=p.xy-uPtr; float dist=length(dd);',
     '  p.xy+=dd/(dist+1.0)*exp(-dist*dist/(2.0*150.0*150.0))*60.0*e*uMotion;',
-    '  float big=step(0.965,h3); float bok=step(0.992,fract(h3*7.7+h2));',
-    '  float sz=mix(1.3,3.0,aSeed.w*aSeed.w)*(1.0+big*2.4);',
-    '  sz=mix(2.6,sz,e); sz=mix(sz,26.0+22.0*aSeed.w,bok*e);',
+    '  float big=step(0.955,h3); float bok=step(0.992,fract(h3*7.7+h2));',
+    '  float sz=mix(2.4,5.6,aSeed.w*aSeed.w)*(1.0+big*2.6);',
+    '  sz=mix(2.6,sz,e); sz=mix(sz,40.0+34.0*aSeed.w,bok*e);',
     '  float persA=mix(1.0,persist,smoothstep(0.55,1.0,e));',
     '  vec3 glow=vec3(1.0,0.10,0.16)*(0.55+0.9*aSeed.w);',
     '  vCol=mix(aCol.rgb*1.25,glow,smoothstep(0.05,0.75,e));',
@@ -247,16 +249,27 @@
     var motion = reduce ? 0 : 1;
 
     /* intro: play the head-turn clip once, then rest on the last frame. Scrolling skips straight to the rest pose. */
-    var mixv = 0, fa, fb;
-    if (introDone || reduce || sy > 12) { introDone = true; fa = fb = FRAMES - 1; }
-    else {
+    var mixv = 0, fa, fb, fpos;
+    if (!introDone && !reduce && sy <= 12) {
       var ft = Math.max(0, (now - introStart) / 1000 - 0.35) * FPS;
-      if (ft >= FRAMES - 1) { introDone = true; fa = fb = FRAMES - 1; }
-      else { fa = Math.floor(ft); fb = fa + 1; mixv = ft - fa; mixv = mixv * mixv * (3 - 2 * mixv); }
+      if (ft >= FRAMES - 1) { introDone = true; idleT0 = now; } else fpos = ft;
+    } else if (!introDone) { introDone = true; idleT0 = now; }
+    if (introDone) {
+      /* resting pose keeps living: a slow eased loop over the straight-on part of the clip (includes the blink) */
+      var L = IDLE_B - IDLE_A, ph = ((now - idleT0) / 1000) * FPS * IDLE_SPEED + L;
+      var x = ph % (2 * L), sIdle = 0.5 - 0.5 * Math.cos(Math.PI * x / L);
+      var idle = reduce ? FRAMES - 1 : IDLE_A + L * sIdle;
+      var hold = Math.min(progScroll / 0.12, 1); hold = hold * hold * (3 - 2 * hold);   /* settle on the last frame as the dissolve starts */
+      fpos = idle + (FRAMES - 1 - idle) * hold;
     }
+    fa = Math.floor(fpos); fb = Math.min(fa + 1, FRAMES - 1); mixv = fpos - fa; mixv = mixv * mixv * (3 - 2 * mixv);
+    if (fa >= FRAMES - 1) { fa = fb = FRAMES - 1; mixv = 0; }
     setFrames(fa, fb);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    var pivotX = Q.faceX - Q.vw / 2, pivotY = Q.vh / 2 - (Q.faceY - sy);
+    var calm = reduce ? 0 : (1 - Math.min(progScroll / 0.25, 1)) * ease((el - 1.0) / 2.0);
+    var tt = (now - t0) / 1000;
+    var swayX = (Math.sin(tt * 0.55) * 5 + ptr.x * 0.016) * calm, swayY = (Math.cos(tt * 0.43) * 4 + ptr.y * 0.010) * calm;
+    var pivotX = Q.faceX - Q.vw / 2 + swayX, pivotY = Q.vh / 2 - (Q.faceY - sy) + swayY;
     var depth = 0;
 
     function common(p) {
