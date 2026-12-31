@@ -526,12 +526,14 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
 @media (min-width:761px){
   :root{--u:min(6.25vw,11.1111vh)}
   @supports (height:1lvh){:root{--u:min(6.25vw,11.1111lvh)}}
-  .hero2-fallback{--qw:calc(12.6 * var(--u));left:calc(50vw - .485 * var(--qw));top:calc(3.48 * var(--u) - .37 * var(--qw) / 1.25)}
-  .h2-side{right:auto;left:calc(50vw + 4.35 * var(--u));top:calc(3.25 * var(--u));width:calc(3.1 * var(--u));padding-left:calc(.3 * var(--u));font-size:max(13px,calc(.18 * var(--u)))}
-  .h2-title{bottom:calc(.3 * var(--u))}
-  .h2-eyebrow{margin:0 0 calc(.06 * var(--u)) calc(50vw - 3.85 * var(--u));text-align:left;transform:none;font-size:max(10px,calc(.145 * var(--u)))}
-  .h-first{font-family:"Archivo Display N","Plus Jakarta Sans",sans-serif;font-style:normal;font-size:calc(1.6 * var(--u));font-stretch:104%;transform:skewX(-4deg)}
-  .h-last{font-size:calc(1.97 * var(--u));font-stretch:68%;margin-top:calc(.02 * var(--u))}
-  .h2-tag{margin:calc(.2 * var(--u)) 0 0;font-size:max(9px,calc(.155 * var(--u)));gap:calc(.25 * var(--u))}
-  .h2-tag i{width:calc(1.0 * var(--u))}
+  .hero2-fallback{--qw:calc(12.6 * var(--u));left:calc(50vw + 2.7 * var(--u) - .485 * var(--qw));top:calc(3.48 * var(--u) - .37 * var(--qw) / 1.25)}
+  /* name + intro on the left, avatar on the right */
+  .h2-title{left:calc(50vw - 7.5 * var(--u));right:auto;top:calc(2.55 * var(--u));bottom:auto;text-align:left;width:calc(8 * var(--u))}
+  .h2-eyebrow{margin:0 0 calc(.1 * var(--u)) 0;text-align:left;transform:none;font-size:max(10px,calc(.125 * var(--u)))}
+  .h-first{font-family:"Archivo Display N","Plus Jakarta Sans",sans-serif;font-style:normal;font-size:calc(1.22 * var(--u));font-stretch:104%;transform:skewX(-4deg);transform-origin:left bottom}
+  .h-last{font-size:calc(1.5 * var(--u));font-stretch:68%;margin-top:calc(.02 * var(--u))}
+  .h2-tag{margin:calc(.22 * var(--u)) 0 0;font-size:max(9px,calc(.128 * var(--u)));gap:calc(.22 * var(--u));justify-content:flex-start}
+  .h2-tag i:first-child{display:none}
+  .h2-tag i{width:calc(.8 * var(--u))}
+  .h2-side{right:auto;left:calc(50vw - 7.5 * var(--u));top:calc(6.15 * var(--u));width:calc(4.3 * var(--u));padding-left:calc(.3 * var(--u));font-size:max(13px,calc(.19 * var(--u)))}
 }

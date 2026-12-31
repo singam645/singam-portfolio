@@ -203,7 +203,7 @@
     var u = Math.min(vw / 16, vh / 9);
     var qw = mobile ? vw * 2.1 : 12.6 * u;
     var qh = qw / IMG_RATIO;
-    var faceX = vw * 0.5, faceY = mobile ? vh * 0.30 : 3.48 * u;
+    var faceX = mobile ? vw * 0.5 : vw * 0.5 + 2.7 * u, faceY = mobile ? vh * 0.30 : 3.48 * u;
     Q = { vw: vw, vh: vh, qw: qw, qh: qh, faceX: faceX, faceY: faceY, mobile: mobile };
   }
 
