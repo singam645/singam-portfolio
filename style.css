@@ -467,17 +467,17 @@ html,body{overflow-x:clip}
 #scene{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
 
 /* nav: open bar like the reference */
-.nav{top:0;left:0;transform:none;width:100%;padding:26px 3.6vw 18px;border-radius:0;border:0;
-  background:linear-gradient(to bottom,rgba(5,5,6,.82),rgba(5,5,6,0));-webkit-backdrop-filter:none;backdrop-filter:none}
-.logo{font-family:"Archivo Display","Plus Jakarta Sans",sans-serif;font-style:italic;font-weight:900;font-stretch:112%;font-size:34px;letter-spacing:-1px;color:#fff;line-height:1}
+.nav{top:18px;left:50%;transform:translateX(-50%);width:calc(100% - 44px);max-width:1580px;padding:14px 16px 14px 32px;border-radius:24px;gap:24px;
+  background:linear-gradient(180deg,rgba(18,14,16,.78),rgba(8,6,8,.72));border:1px solid rgba(255,255,255,.11);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.logo{font-family:"Plus Jakarta Sans",sans-serif;font-style:normal;font-weight:800;font-size:27px;letter-spacing:-.6px;color:#fff;line-height:1;text-transform:uppercase}
 .logo span{color:var(--red-hot)}
-.nav-links{gap:2.6vw;font-size:12px;font-weight:600;letter-spacing:1.6px;margin-left:auto;margin-right:2.4vw}
-.nav-links a{position:relative}
-.nav-links a.active{color:var(--red-hot)}
-.nav-links a.active::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--red-hot);border-radius:2px}
+.nav-links{gap:2.8vw;font-size:13px;font-weight:700;letter-spacing:1.5px;margin:0 auto}
+.nav-links a{position:relative;color:#b9b6b8}
+.nav-links a:hover,.nav-links a.active{color:#fff}
 .nav-cta-m{display:none}
-.pill-red.cta-outline{background:transparent;border:1px solid var(--red-hot);color:#fff;box-shadow:none;border-radius:999px;padding:13px 24px;font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase}
-.pill-red.cta-outline:hover{background:rgba(225,29,46,.16);box-shadow:0 0 28px rgba(255,42,60,.45);transform:none}
+.nav>.pill-red{padding:16px 30px;font-size:13px;letter-spacing:1.2px;font-weight:800;background:linear-gradient(180deg,#f0263a,#d81527);box-shadow:0 0 26px rgba(225,29,46,.5)}
 
 /* hero layout (percentages taken from the reference at 1600x900) */
 .hero2{position:relative;z-index:2;height:100vh;height:100lvh;min-height:560px;overflow:visible}
@@ -502,11 +502,11 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
 .h2-tag b{color:var(--red-hot);font-weight:500}
 
 @media (max-width:760px){
-  .nav{padding:16px 5vw 12px}
-  .logo{font-size:28px}
+  .nav{top:10px;width:calc(100% - 20px);padding:9px 9px 9px 20px;border-radius:20px}
+  .logo{font-size:23px}
   .nav-links{margin:0}
   .nav-cta-m{display:block}
-  .pill-red.cta-outline{display:none}
+  .nav>.pill-red{display:none}
   .menu-btn{margin-left:auto}
   .hero2-fallback{--qw:210vw;left:calc(50vw - .485 * var(--qw));top:calc(30vh - .37 * var(--qw) / 1.25)}
   .h2-title{top:52vh;bottom:auto}
@@ -518,7 +518,7 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
   .h2-side{position:absolute;left:8vw;right:8vw;top:auto;bottom:4vh;width:auto;font-size:14px;padding-left:14px}
 }
 
-.nav.scrolled{background:rgba(6,5,6,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-top:16px;padding-bottom:12px}
+.nav.scrolled{background:linear-gradient(180deg,rgba(14,10,12,.9),rgba(6,4,6,.88))}
 .nav{transition:padding .25s,background .25s}
 
 /* ===== desktop: proportions taken straight from the 1600x900 reference (1u = 100px there) ===== */
@@ -526,7 +526,7 @@ html:not(.js) .hero2-fallback,html.gl-fail .hero2-fallback{opacity:1}
 @media (min-width:761px){
   :root{--u:min(6.25vw,11.1111vh)}
   @supports (height:1lvh){:root{--u:min(6.25vw,11.1111lvh)}}
-  .hero2-fallback{--qw:calc(12.6 * var(--u));left:calc(50vw + 2.7 * var(--u) - .485 * var(--qw));top:calc(3.48 * var(--u) - .37 * var(--qw) / 1.25)}
+  .hero2-fallback{--qw:calc(12.6 * var(--u));left:calc(50vw + 2.7 * var(--u) - .485 * var(--qw));top:calc(3.95 * var(--u) - .37 * var(--qw) / 1.25)}
   /* name + intro on the left, avatar on the right */
   .h2-title{left:calc(50vw - 7.5 * var(--u));right:auto;top:calc(2.55 * var(--u));bottom:auto;text-align:left;width:calc(8 * var(--u))}
   .h2-eyebrow{margin:0 0 calc(.1 * var(--u)) 0;text-align:left;transform:none;font-size:max(10px,calc(.125 * var(--u)))}
